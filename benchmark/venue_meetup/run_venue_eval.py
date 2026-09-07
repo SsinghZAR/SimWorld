@@ -393,6 +393,9 @@ def make_policy(args: argparse.Namespace, *, prompt_mode: str | None = None):
     """Construct the requested policy."""
 
     if args.policy == "scripted":
+        if getattr(args, "protocol", "legacy") == "exploration":
+            from benchmark.venue_meetup.exploration.scripted import ExplorationSmokePolicy
+            return ExplorationSmokePolicy()
         if getattr(args, "protocol", "legacy") == "targeted":
             from benchmark.venue_meetup.targeted_scripted import TargetedScriptedPolicy
             return TargetedScriptedPolicy()
@@ -439,9 +442,17 @@ def run_case(
         prompt_mode=getattr(args, "prompt_mode", None),
         info_partition=getattr(args, "info_partition", None),
     )
+    exploring = getattr(args, "protocol", "legacy") == "exploration"
+    if exploring:
+        if not args.walk or args.viewmode != "lit":
+            raise ValueError("Exploration requires --walk and --viewmode lit.")
+        if condition.env_kwargs().get("full_shared_information"):
+            raise ValueError("Exploration full-information control is not implemented.")
+        if args.policy == "nav_smoke":
+            raise ValueError("Use exploration --policy scripted for the observation-only movement smoke.")
     scenario = with_rendered_coarse_map(scenario, case_dir)
     scenario = replace(scenario, max_steps=getattr(args, "max_steps", None) or scenario.max_steps)
-    targeted = getattr(args, "protocol", "legacy") == "targeted"
+    targeted = getattr(args, "protocol", "legacy") in ("targeted", "exploration")
     timing = (TimingConfig(starts_at=getattr(args, "starts_at", "17:30"),
                            shops_close_at=getattr(args, "shops_close_at", DEFAULT_SHOPS_CLOSE_AT))
               if targeted else None)
@@ -498,6 +509,9 @@ def run_case(
         motion_fps = 1000.0  # capture back-to-back during the walk window.
         stride_kwargs = {"step_duration": 1.1, "min_step_duration": 1.0, "max_step_duration": 1.4}
     env_class = TargetedVenueEnv if targeted else VenueMeetupEnv
+    if exploring:
+        from benchmark.venue_meetup.exploration.env import ExplorationEnv
+        env_class = ExplorationEnv
     env = env_class(
         communicator,
         scenario,
@@ -562,7 +576,7 @@ def run_case(
                 print(f"  tick={env.step_index} time={info['closing_clock']['current_time']} decisions={len(records)}", flush=True)
                 if cv2 is not None:
                     for agent, observation in observations.items():
-                        if observation.get("nearby_interactables") and (info.get("actions", {}).get(agent) or step_index == 0):
+                        if (exploring or observation.get("nearby_interactables")) and (info.get("actions", {}).get(agent) or step_index == 0):
                             cv2.imwrite(str(case_dir / f"interaction_{agent}_tick_{env.step_index:03d}.png"), observation["ego_view"])
             if args.save_video:
                 for sample in env.drain_motion_frames():
@@ -595,6 +609,11 @@ def run_case(
         scores = final_info.get("scores", {})
         scores["token_count"] = token_count(model_records)
         social = compute_social_metrics(scenario, trajectory)
+        if exploring:
+            social["interpretation_note"] = "Legacy canonical-ID message metrics are not calibrated for exploration aliases/names. Use raw transcript and discovery provenance; do not interpret zeros as lack of sharing."
+            write_json(case_dir / "discovery.json", {"events": env.memory.events, "notebooks": env.memory.notes,
+                                                   "aliases_internal": env.interactions.aliases,
+                                                   "names_internal": env.interactions.names})
         write_json(case_dir / "social_metrics.json", social)
         metadata = {
             "created_at": datetime.now().isoformat(timespec="seconds"),
@@ -618,7 +637,7 @@ def run_case(
             "success": final_info.get("success", False),
             "steps_run": len(trajectory),
             "decision_rounds": decision_rounds,
-            "protocol": "targeted_v1" if targeted else "legacy",
+            "protocol": "exploration_v1" if exploring else "targeted_v1" if targeted else "legacy",
             "scores": scores,
             "social_metrics": social,
             "args": sanitize_run_args(args),
@@ -677,7 +696,7 @@ def build_parser() -> argparse.ArgumentParser:
     condition_cli_names = list(dict.fromkeys(all_condition_names() + minimal_ablation_names()))
     parser.add_argument("--ablation", choices=condition_cli_names, default="main")
     parser.add_argument("--max-steps", type=int, help="Targeted: decision-round safety cap, not the closing deadline. Legacy: turn budget.")
-    parser.add_argument("--protocol", choices=["targeted", "legacy"], default="targeted",
+    parser.add_argument("--protocol", choices=["targeted", "legacy", "exploration"], default="targeted",
                         help="Targeted sources, varied requirements and independent timed actions; legacy explicitly reproduces old episodes.")
     parser.add_argument("--starts-at", default="17:30", help="Targeted-protocol simulated start time, independent of --max-steps safety cap.")
     parser.add_argument(
@@ -735,9 +754,9 @@ def scenarios_from_args(args: argparse.Namespace):
             templates=templates,
             seeds=parse_csv_ints(args.seeds),
             agent_counts=agent_counts,
-            hidden_profile=args.hidden_profile or getattr(args, "protocol", "legacy") == "targeted",
+            hidden_profile=args.hidden_profile or getattr(args, "protocol", "legacy") in ("targeted", "exploration"),
         )
-        return [varied_profile(scenario) for scenario in scenarios] if getattr(args, "protocol", "legacy") == "targeted" else scenarios
+        return [varied_profile(scenario) for scenario in scenarios] if getattr(args, "protocol", "legacy") in ("targeted", "exploration") else scenarios
 
     scenarios = []
     for seed in parse_csv_ints(args.seeds):
@@ -748,10 +767,10 @@ def scenarios_from_args(args: argparse.Namespace):
                     template_id=args.template_id,
                     num_agents=num_agents,
                     randomize=False,
-                    hidden_profile=args.hidden_profile or getattr(args, "protocol", "legacy") == "targeted",
+                    hidden_profile=args.hidden_profile or getattr(args, "protocol", "legacy") in ("targeted", "exploration"),
                 )
             )
-    return [varied_profile(scenario) for scenario in scenarios] if getattr(args, "protocol", "legacy") == "targeted" else scenarios
+    return [varied_profile(scenario) for scenario in scenarios] if getattr(args, "protocol", "legacy") in ("targeted", "exploration") else scenarios
 
 
 def main() -> int:

@@ -77,11 +77,17 @@ class VenueMeetupPolicy:
         """Generate one agent turn plus a log record."""
 
         prompt = build_agent_prompt(observation, prompt_mode=self.prompt_mode)
+        response_class = VenueAgentTurn
         system_prompt = (
             build_targeted_system_prompt(observation["timing_config"], self.prompt_mode)
             if observation.get("protocol") == "targeted_v1" else self.system_prompt
         )
         started = time.perf_counter()
+        if observation.get("protocol") == "exploration_v1":
+            from benchmark.venue_meetup.exploration.actions import ExplorationTurn
+            from benchmark.venue_meetup.exploration.prompt import build_exploration_prompt
+            response_class = ExplorationTurn
+            system_prompt = build_exploration_prompt(observation["timing_config"], self.prompt_mode)
         response, model_elapsed = self.llm.generate_instructions(
             system_prompt,
             prompt,
@@ -89,11 +95,11 @@ class VenueMeetupPolicy:
             max_tokens=self.max_tokens,
             temperature=self.temperature,
             top_p=self.top_p,
-            response_format=VenueAgentTurn,
+            response_format=response_class,
             reasoning=self.reasoning,
         )
         decision_elapsed = time.perf_counter() - started
-        turn = VenueAgentTurn.from_json(response)
+        turn = response_class.from_json(response)
         record = {
             "agent_id": observation.get("agent_id"),
             "provider": self.provider,

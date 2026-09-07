@@ -1,7 +1,11 @@
 # Better embodied Venue Meetup: exploration experiment
 
-Status: design and implementation plan only; the changes below are not yet
-implemented. This branch initially adds only this document.
+Status (2026-09-07): an opt-in local-discovery/private-memory prototype is now
+implemented. The original document-only commit was `1e7daa6`. See
+[the prototype guide](benchmark/venue_meetup/exploration/README.md) for the actual
+action contract, commands, and limits. This does not mark the entire plan below
+complete: courtyard/side-entrance authoring and calibrated comparison studies
+remain later phases.
 
 Baseline: `16c46a3` (`Add targeted timed Venue Meetup protocol`), preserved on
 `exp/venue-meetup-poc-contract`. Experiment branch:
@@ -42,7 +46,7 @@ actions, and movement replay). It is not part of this document's Git commit.
 Introduce an explicitly opt-in exploration mode. Do not silently change the
 current targeted or legacy action/observation contracts, defaults, archived
 scenario IDs, or result interpretation. CLI names below are design concepts,
-not runnable options that already exist.
+except the implemented opt-in `--protocol exploration` described in the guide.
 
 The original rationale in [notes.md](benchmark/venue_meetup/notes.md) deliberately
 automates locomotion to isolate social behavior. This experiment adds spatial
@@ -327,7 +331,11 @@ which route choices were made, which sources were checked, and what each agent
 knew before convergence. Run multiple held-out seeds and layouts, not only seed 7.
 Check infrastructure errors separately from genuine task failures.
 
-All phases above remain pending at the document-only commit.
+All phases above were pending at the document-only commit. The subsequent
+prototype implements the initial discovery/local-movement work and the user's
+free notebook tool: reported and hypothetical locations can guide travel through
+agent-selected local moves. Live marker/source smoke tests are not completion of
+the later courtyard-layout or benchmark-calibration phases.
 
 ## 10. Comparisons and definition of success
 

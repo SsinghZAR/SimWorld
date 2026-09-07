@@ -34,14 +34,17 @@ class TargetedVenueEnv(VenueMeetupEnv):
         self.bus = MessageBus(self.agent_ids, router=self.bus.router,
                               max_history=self.timing.max_ticks * len(self.agent_ids))
         self.scheduler = ActionScheduler(self.agent_ids, self.timing)
-        self.interactions = InteractionRuntime(self)
+        self.interactions = self._make_interactions()
         self.terminated = False
 
     def reset(self):
         self.scheduler = ActionScheduler(self.agent_ids, self.timing)
-        self.interactions = InteractionRuntime(self)
+        self.interactions = self._make_interactions()
         self.terminated = False
         return super().reset()
+
+    def _make_interactions(self):
+        return InteractionRuntime(self)
 
     def _spawn_static_scene(self):
         super()._spawn_static_scene()

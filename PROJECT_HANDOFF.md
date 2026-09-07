@@ -1,5 +1,23 @@
 # SimWorld / Venue Meetup — Project Handoff
 
+## Exploration experiment (2026-09-07)
+
+The `codex/better-embodied-exploration` branch adds opt-in
+`--protocol exploration --walk`. Read `benchmark/venue_meetup/exploration/README.md`
+before running it. It removes the global venue directory/navigation cues, adds
+separately visible nameplate/entrance marker props and private discovery memory,
+and supports free notebook updates alongside local movement/other paid actions.
+Reported locations can guide a local journey; saving a note never resolves a
+hidden global route. The default targeted and explicit legacy modes are preserved.
+Source preflight: `python -m benchmark.venue_meetup.exploration.smoke --grid-size 3`.
+This is assisted-perception prototype geometry, not authored interiors/courtyards
+or a calibrated image-only navigation benchmark. Full design: `better_emboded.md`.
+Validation: 412 offline tests and 30 live 3x3 preflight checks passed. The completed
+two-agent MiniMax exploration episode ran 60 ticks to closing, scored 0.0, and
+identified no venues. It produced 120 model responses without recorded API errors,
+44 delivered messages, and 26 notebook updates. See
+`benchmark/venue_meetup/exploration/validation.md` for artifacts and interpretation.
+
 ## Targeted protocol update (2026-09-06)
 
 The CLI now defaults to `--protocol targeted`: four individual information

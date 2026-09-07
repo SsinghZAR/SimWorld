@@ -243,7 +243,7 @@ def _activity_overlay(image: Any, info: dict[str, Any]) -> None:
     activities = info.get("activities_internal")
     if not activities:
         return
-    names = {0: "WAIT", 1: "STEP", 2: "TURN", 3: "INSPECT", 4: "COMMUNICATE", 5: "NAVIGATE"}
+    names = {0: "WAIT", 1: "STEP", 2: "TURN", 3: "INSPECT", 4: "COMMUNICATE", 5: "NAVIGATE", 6: "LOCAL_MOVE"}
     cv2.rectangle(image, (0, 39), (image.shape[1], 83), (250, 250, 250), -1)
     for index, (agent, state) in enumerate(sorted(activities.items())):
         if state.get("status") == "busy":

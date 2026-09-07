@@ -1,5 +1,15 @@
 # Venue Meetup
 
+## Opt-in exploration prototype (2026-09-07)
+
+`--protocol exploration --walk` adds local discovery, separately visible
+prototype nameplates/entrance markers, local movement choices, and a private
+zero-additional-time location notebook. Reports from other agents may be saved
+and used as destination intentions without exposing hidden coordinates/routes.
+The targeted protocol remains the default social reference. See the
+[exploration guide](exploration/README.md) for commands, exact semantics, and
+the limits of its assisted perception and prototype geometry.
+
 ## Current protocol: targeted, independently timed actions
 
 The CLI now defaults to `--protocol targeted`. Use `--protocol legacy` explicitly
