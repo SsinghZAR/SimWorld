@@ -50,11 +50,19 @@ def main():
                        "passed": env.step_index == tick and saved["provenance"] == "reported"
                        and not env.memory.notes[sender]})
         moves = observations[receiver]["local_moves"]
+        look_actions = 0
+        while not moves and look_actions < 4:
+            observations, _, _, _ = env.step({receiver: ExplorationTurn(choice=2, angle=90, clockwise=True)})
+            look_actions += 1
+            moves = observations[receiver]["local_moves"]
+        tick = env.step_index
         if moves:
+            cv2.imwrite(str(args.output / "reported_location_travel_view.png"), observations[receiver]["ego_view"])
             _, _, _, result_info = env.step({receiver: ExplorationTurn(choice=5, target_location_id="reported_courtyard",
                                                                      target_affordance_id=moves[0]["affordance_id"])})
             result = result_info["actions"][receiver]
             checks.append({"check": "local_travel_toward_report", "agent": receiver, "result": result,
+                           "paid_look_actions_before_travel": look_actions,
                            "passed": result["result"] == "LOCAL_MOVE_OK" and env.step_index == tick + 1})
         else:
             checks.append({"check": "local_travel_toward_report", "passed": False, "reason": "No local movement available at smoke pose."})
@@ -73,12 +81,16 @@ def main():
                 position = tuple(feature.position[i] + feature.outward[i] * 450 for i in range(2))
                 state = env.get_agent_state(agent)
                 env.communicator.unrealcv.set_location((*position, 150), state.actor_name)
+                # Diagnostic teleports need the pawn/camera to settle after a
+                # large displacement; physical model travel has no such jump.
+                env._settle()
                 env._face_point(state.actor_name, state.humanoid, feature.position[:2])
                 env._settle_camera_after_turn()
                 source_obs = env._build_observations()[agent]
                 cv2.imwrite(str(args.output / f"source_{venue.venue_id}_{point.kind.key}.png"), source_obs["ego_view"])
                 result = env.interactions.inspect(agent, ExplorationTurn(choice=3, target_interactable_id=point.interaction_id))
                 checks.append({"check": "source", "venue": venue.venue_id, "kind": point.kind.key,
+                               "visible_at_capture": any(source["interaction_id"] == point.interaction_id for source in source_obs["nearby_interactables"]),
                                "result": result, "passed": result["result"] == "INSPECT_OK"})
             env.execute_action(agent, ExplorationTurn(choice=2, angle=180, clockwise=True))
             hidden = env._build_observations()[agent]

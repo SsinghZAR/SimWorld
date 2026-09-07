@@ -73,7 +73,8 @@ class ExplorationEnv(TargetedVenueEnv):
             evidence = {self.interactions.aliases[ident]: list(sentences)
                         for ident, sentences in self.revealed_evidence.get(agent, {}).items()}
             observations[agent] = {
-                "protocol": "exploration_v1", "perception_assistance": "visibility-gated labels and local geometric affordances",
+                "protocol": "exploration_v1", "local_navigation_version": "junction_openings_v2",
+                "perception_assistance": "visibility-gated labels and local corridor/opening geometry",
                 "agent_id": agent, "step": self.step_index, "roster": list(self.agent_ids),
                 "objective": "Find a venue satisfying both visitors' hard requirements and meet there by closing.",
                 "private_constraint": "; ".join(item.private_constraint for item in self.scenario.agents)
@@ -84,7 +85,9 @@ class ExplorationEnv(TargetedVenueEnv):
                 "self_pose": {"heading_deg": round(yaw), "facing": compass_label(yaw),
                               "convention": "0=east, 90=north, 180=west, 270=south; clockwise turns decrease heading."},
                 "ego_view": frame, "visible_features": visible, "nearby_interactables": sources,
-                "local_moves": moves, "memory": self.memory.snapshot(agent),
+                "local_moves": moves,
+                "local_route_context": deepcopy(self.local_navigation.context[agent]) if ready else {},
+                "memory": self.memory.snapshot(agent),
                 "memory_update_results": deepcopy(self.memory_results[agent]),
                 "group_chat": [{**message, "message_id": f"{message['sender']}:{message['step']}"} for message in messages],
                 "known_venue_evidence": evidence,

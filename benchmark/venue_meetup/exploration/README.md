@@ -3,9 +3,41 @@
 This is an **opt-in experiment**, not a replacement for the targeted social
 reference. The default CLI protocol remains `targeted`.
 
-See [validation.md](validation.md) for the completed test record: 412 offline
-tests and 30 live preflight checks passed; the first completed MiniMax exploration
-episode failed to discover a named venue or meet up before closing (score 0.0).
+## Junction and recovery interface (v2)
+
+Observations now include `local_navigation_version: junction_openings_v2` and
+`local_route_context`. At a nearby junction or bend, the geometric perception aid
+checks the visible width of a street opening, not just whether a far centreline
+target is straight ahead. A visible side opening can therefore offer a left/right
+branch-entry move. That move stops at most 5 m into the branch; the agent chooses
+its next action. Rear, distant, or occluded openings are not a global route menu.
+
+Off-corridor agents can select a direct return to visible pavement within 20 m.
+The movement does not choose an onward route, cross an occluding wall, or reveal
+venue names. Looking away from all nearby routes can still yield an empty menu;
+looking/turning remains an explicit paid action.
+
+Redundant collinear sampling points inside a single graph edge no longer force
+extra stops. Real graph nodes and bends remain decision boundaries, and travel
+is still capped at 40 m per tick. This removes an artificial 19 m stop pattern
+in the first prototype; before/after outcomes are not a side-cue-only ablation.
+
+Each run now saves evaluator-only `navigation_diagnostics.json`: actual decision
+counts with zero/one/multiple options, distinct available directions, selected
+side openings/recovery moves, and movement results. None is runtime feedback.
+
+Physical diagnostic (uses explicit evaluator-only pose placements):
+
+```powershell
+.\.venv\Scripts\python.exe -m benchmark.venue_meetup.exploration.junction_smoke `
+  --output runs/venue_meetup/junction_preflight
+```
+
+See [junction_validation.md](junction_validation.md) for the update's comparison:
+66/120 decisions exposed multiple directions and six side entries succeeded,
+although the MiniMax episode still scored 0.0. The original prototype's separate
+[validation record](validation.md) covers its 412 passing offline tests, 30 live
+preflight checks, and first failed exploration episode.
 
 ## Implemented mechanics
 

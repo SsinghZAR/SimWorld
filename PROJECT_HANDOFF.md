@@ -2,6 +2,15 @@
 
 ## Exploration experiment (2026-09-07)
 
+Junction/recovery follow-up: `local_navigation_version: junction_openings_v2`
+adds visible street-mouth choices, short side entries, and direct local pavement
+recovery. See `benchmark/venue_meetup/exploration/junction_validation.md`.
+The offline suite passes 432 tests. The same 3x3 MiniMax case now exposed multiple
+directions in 66/120 decisions and executed six successful side entries; it still
+identified no venues and scored 0.0. Navigation diagnostics are evaluator-only.
+Run `python -m benchmark.venue_meetup.exploration.junction_smoke` for the dedicated
+physical junction/recovery check. The earlier prototype record below is preserved.
+
 The `codex/better-embodied-exploration` branch adds opt-in
 `--protocol exploration --walk`. Read `benchmark/venue_meetup/exploration/README.md`
 before running it. It removes the global venue directory/navigation cues, adds

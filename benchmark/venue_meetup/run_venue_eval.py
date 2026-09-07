@@ -610,6 +610,8 @@ def run_case(
         scores["token_count"] = token_count(model_records)
         social = compute_social_metrics(scenario, trajectory)
         if exploring:
+            from benchmark.venue_meetup.exploration.navigation_report import write_navigation_report
+            write_navigation_report(case_dir, trajectory)
             social["interpretation_note"] = "Legacy canonical-ID message metrics are not calibrated for exploration aliases/names. Use raw transcript and discovery provenance; do not interpret zeros as lack of sharing."
             write_json(case_dir / "discovery.json", {"events": env.memory.events, "notebooks": env.memory.notes,
                                                    "aliases_internal": env.interactions.aliases,
@@ -654,6 +656,7 @@ def run_case(
                 "social_metrics": str(case_dir / "social_metrics.json"),
                 "scenario_hidden": str(case_dir / "scenario_hidden.json"),
                 "coarse_map": scenario.coarse_map_path,
+                **({"navigation_diagnostics": str(case_dir / "navigation_diagnostics.json")} if exploring else {}),
                 **{name: str(path) for name, path in trajectory_artifacts.items()},
             },
         }

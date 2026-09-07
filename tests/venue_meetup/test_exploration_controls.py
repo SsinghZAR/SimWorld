@@ -91,7 +91,8 @@ def test_destinations_inside_controller_tolerance_are_not_offered_again():
     configure_corridor(env, agent)
     env.positions[agent] = (2800, 0)
     options = env.local_navigation.options(agent, (2800, 0), 0, [("near_door", (2990, 0), "entrance")])
-    assert options == []
+    assert not any(move["kind"] == "entrance" for move in options)
+    assert all(move["distance_m"] > env.walk_waypoint_radius / 100 for move in options)
 
 
 def test_live_observation_contains_no_runtime_reward_or_global_target_hints():

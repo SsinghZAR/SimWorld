@@ -7,6 +7,13 @@ action contract, commands, and limits. This does not mark the entire plan below
 complete: courtyard/side-entrance authoring and calibrated comparison studies
 remain later phases.
 
+The junction/recovery follow-up replaces the initial forward-only route menu.
+Nearby street-mouth geometry now supports short side-branch entries; visible
+pavement within 20 m supports direct off-corridor recovery. Tests cover multiple
+choices at one pose, selected turns, occluded/rear openings, bends, and the exact
+previously problematic poses. The guide documents this explicitly assisted local
+perception interface; it does not restore a global venue map or route planner.
+
 Baseline: `16c46a3` (`Add targeted timed Venue Meetup protocol`), preserved on
 `exp/venue-meetup-poc-contract`. Experiment branch:
 `codex/better-embodied-exploration`.

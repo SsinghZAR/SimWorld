@@ -2,6 +2,8 @@
 
 import json
 
+from .corridors import BRANCH_ENTRY_CM, RECOVERY_RANGE_CM
+
 
 def build_exploration_prompt(timing, mode="minimal"):
     contract = (
@@ -21,6 +23,12 @@ def build_exploration_prompt(timing, mode="minimal"):
         "nearby_interactables; source-specific ticks); 4 COMMUNICATE (message, maximum 512 characters; 1 tick); "
         "6 LOCAL_MOVE (target_affordance_id from local_moves; 1 tick, at most 40 m). Local moves stop at their "
         "local endpoint; you choose subsequent turns. No global route or automatic detour. "
+        "local_route_context describes visible junction geometry, not a recommended route. "
+        "A local move labelled visible_street_opening enters a nearby side street whose mouth is visible, "
+        f"even if its direction is left/right of your current heading; it stops after at most {BRANCH_ENTRY_CM / 100:g} m into that branch. "
+        f"A rejoin-visible-pavement move returns directly to visible nearby pavement within {RECOVERY_RANGE_CM / 100:g} m, without "
+        "choosing an onward route. Side paths hidden behind walls or behind your view remain unknown. "
+        "Choice 2 changes both facing and the camera view; it is also the action for looking left/right. "
         "5 TRAVEL_TOWARD_NOTE (target_location_id plus target_affordance_id; the same one-tick local movement, "
         "with a remembered intended destination). A reported or hypothetical location is a valid intention. "
         "Its name alone cannot supply missing coordinates, directions or a movement choice. "
