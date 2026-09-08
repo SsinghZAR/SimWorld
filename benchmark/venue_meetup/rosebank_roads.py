@@ -19,7 +19,7 @@ from benchmark.venue_meetup.rosebank_grid import ROSEBANK_GRID_TEMPLATE_IDS
 RoadActorKind = Literal["carriageway", "sidewalk", "lane_marking", "crosswalk"]
 
 ROSEBANK_LAYOUT_ID = "rosebank_grid_9x9_v0"
-ROSEBANK_LAYOUT_IDS = frozenset(ROSEBANK_GRID_TEMPLATE_IDS.values())
+ROSEBANK_LAYOUT_IDS = frozenset((*ROSEBANK_GRID_TEMPLATE_IDS.values(), 'rosebank_grid_3x3_exploration_v1'))
 ASPHALT_ASSET_KEY = "BP_Building_44_C"
 SIDEWALK_ASSET_KEY = "BP_Building_05_C"
 MARKING_ASSET_KEY = "BP_RoadBlocker_C"

@@ -133,6 +133,12 @@ class LocalNavigator:
         return [move.public(position, yaw) for move in moves]
 
     def clear(self, start, end):
+        geometry = getattr(self.env, '_exploration_geometry', None)
+        if geometry is not None:
+            if geometry.scenario is not self.env.scenario:
+                from .geometry import ExplorationGeometry
+                geometry = self.env._exploration_geometry = ExplorationGeometry(self.env.scenario)
+            return geometry.clear(start, end)
         return math.dist(start, end) < 1 or segment_clear(start, end, self.env._obstacles or [])
 
     def resolve(self, agent, ident):

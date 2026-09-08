@@ -5,22 +5,36 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from benchmark.venue_meetup.building_catalog import (
-    assert_catalog_assets_exist, asset_path, building_description)
+    assert_catalog_assets_exist,
+    asset_path,
+    building_description,
+)
 from benchmark.venue_meetup.busy_street import BUSY_STREET_VENUE_MASKS
 from benchmark.venue_meetup.busy_street_scenario import playtest_requirements
 from benchmark.venue_meetup.layout import DistrictLayout
-from benchmark.venue_meetup.rosebank_grid import (ROSEBANK_GRID_MAX_STEPS,
-                                                  ROSEBANK_GRID_TEMPLATE_IDS,
-                                                  SUPPORTED_GRID_SIZES,
-                                                  RosebankGridPlan,
-                                                  RosebankVenueSite,
-                                                  plan_rosebank_grid)
+from benchmark.venue_meetup.rosebank_grid import (
+    ROSEBANK_GRID_MAX_STEPS,
+    ROSEBANK_GRID_TEMPLATE_IDS,
+    SUPPORTED_GRID_SIZES,
+    RosebankGridPlan,
+    RosebankVenueSite,
+    plan_rosebank_grid,
+)
 from benchmark.venue_meetup.rosebank_grid_layout import (
-    build_rosebank_grid_layout, intersection_node_id)
+    build_rosebank_grid_layout,
+    intersection_node_id,
+)
 from benchmark.venue_meetup.rosebank_grid_massing import plan_rosebank_massing
-from benchmark.venue_meetup.scenario import (AgentSpec, Entrance, Landmark,
-                                             LandmarkType, Region, Scenario,
-                                             Venue, VenueProperties)
+from benchmark.venue_meetup.scenario import (
+    AgentSpec,
+    Entrance,
+    Landmark,
+    LandmarkType,
+    Region,
+    Scenario,
+    Venue,
+    VenueProperties,
+)
 
 MAP_TEMPLATE_ID = ROSEBANK_GRID_TEMPLATE_IDS[9]
 LAYOUT_ID = MAP_TEMPLATE_ID
@@ -218,6 +232,12 @@ def build_scaled_scenario(*, grid_size: int, seed: int = 17) -> Scenario:
         )
     template_id = ROSEBANK_GRID_TEMPLATE_IDS[grid_size]
     plan = plan_playtest_grid(grid_size)
+    return build_scenario_from_plan(plan, template_id=template_id, seed=seed)
+
+
+def build_scenario_from_plan(plan: RosebankGridPlan, *, template_id: str, seed: int = 17) -> Scenario:
+    """Build geometry, dressing and task sites from the same immutable plan."""
+    grid_size = plan.grid_size
     layout = build_district_layout(plan, layout_id=template_id)
     frontage_by_slot = {
         frontage.venue_slot_id: frontage

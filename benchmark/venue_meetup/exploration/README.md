@@ -3,6 +3,57 @@
 This is an **opt-in experiment**, not a replacement for the targeted social
 reference. The default CLI protocol remains `targeted`.
 
+## Balanced layout and staged frontage discovery
+
+The opt-in `rosebank_grid_3x3_exploration_v1` template places two venues in each
+inspection zone, on inward-facing northern and southern corner frontages. The
+same modified plan builds venues, entrances, meeting regions and surrounding
+massing. Original 3x3/5x5/7x7/9x9 templates retain their prior geometry and data.
+Venue suitability does not determine site placement; gateways and timing remain
+the same. This geometry change is a separate experimental condition.
+
+`discovery_version: staged_frontage_v2` uses modest physically rendered generic
+entrance markers with small elevated perpendicular signs, composed of known
+packaged table props. Signs sit at 4.5m with a 25cm outward offset; their measured
+lower bound is above 3m, keeping eye-level source sightlines clear.
+Entrance spotting is limited to 60m, nameplate reading to 35m and source reading
+to 12m, with current masks, front-facing gates and the existing pixel thresholds.
+Markers are visual aids, not functioning doors or interiors. An unnamed entrance
+has only its opaque feature handle, generic label and local bearing/distance.
+After a nameplate is observed, visible features of that physical frontage can
+carry its opaque place alias. This is an assisted frontage association, not a
+new revelation of source properties. Every source retains its separate mask.
+
+Existing landmark actors receive labels only when their masks appear in the
+current view. Their private remembered records retain no live off-screen bearing
+or distance. No global landmark list or inferred street signs are supplied.
+Inspection permission is a fixed source/venue assignment for the episode;
+changing position cannot grant permission. Movement and meeting remain allowed.
+
+Natural-approach diagnostic (pending live validation):
+
+```powershell
+.\.venv\Scripts\python.exe -m benchmark.venue_meetup.exploration.frontage_smoke `
+  --template-id rosebank_grid_3x3_exploration_v1 --seed 7 `
+  --output runs/venue_meetup/frontage_preflight_v2
+```
+
+Each venue gets a fresh episode, one evaluator-selected adjacent street placement
+30m along the pavement, then paid LOOK, visible-handle movement and inspection.
+Reference LOOK headings use evaluator geometry and are not a social policy.
+No street-to-panel teleport is used. Reports preserve source failures and first
+source ticks; top-down/coarse-map artifacts are evaluator-only and captured after
+the agent-camera checks. Navigation diagnostics separately count decisions,
+completions (including busy inspections), failures, observation milestones and
+distinct nameplates; these statistics are never runtime feedback.
+
+Local static clearance uses measured oriented venue/landmark/building boxes and
+authored shell footprints with a 50cm pawn margin. This exploration-only geometry
+replaces the legacy local fallback's 7m-inflated building discs, which swallowed
+reachable frontage approaches. Solid facades remain blocked; shared global
+navigation geometry, source masks, inspection distances and source costs remain
+unchanged.
+
 ## Factual history and bounded physical passing (fairness_v3)
 
 `local_navigation_version: fairness_v3` adds private completion receipts with

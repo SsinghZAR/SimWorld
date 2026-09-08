@@ -16,9 +16,12 @@ def test_counts_actual_decisions_and_selected_local_actions_only():
     ]
     result = summarize_navigation(trajectory)
     assert result["evaluator_only"]
-    assert result["agents"]["a"] == {"decisions": 2, "no_options": 1, "one_option": 0,
+    original_fields = {"decisions": 2, "no_options": 1, "one_option": 0,
                                      "multiple_options": 1, "multiple_directions": 1, "max_options": 2, "side_opening_choices": 1,
                                      "recovery_choices": 0, "successful_local_moves": 1, "blocked_local_moves": 0}
+    assert {key: result['agents']['a'][key] for key in original_fields} == original_fields
+    assert result['agents']['a']['total_actions'] == 2
+    assert result['agents']['a']['waits'] == 1
     assert result["agents"]["b"]["decisions"] == 1
     assert result["agents"]["b"]["recovery_choices"] == 1
     assert result["agents"]["b"]["one_option"] == 1

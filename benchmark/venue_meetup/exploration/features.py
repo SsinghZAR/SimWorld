@@ -40,6 +40,18 @@ class Feature:
         return f"GEN_BP_EXPLORE_{self.feature_id}"
 
 
+def entrance_blade_pose(feature):
+    """Small high marker above source sightlines, using the known table prop.
+
+    Its measured 256cm local X dimension rotates vertically at pitch 90; with
+    scale 1 its lower bound at z450 is 322cm, above the 180cm source panels.
+    """
+    yaw = math.degrees(math.atan2(feature.outward[1], feature.outward[0])) + 180
+    return ((feature.position[0] + feature.outward[0] * 25,
+             feature.position[1] + feature.outward[1] * 25, 450),
+            (90, yaw, 0), (1.0, 1.3, .15))
+
+
 class ExplorationFeatures(InteractionRuntime):
     def __init__(self, env):
         super().__init__(env)
@@ -87,11 +99,23 @@ class ExplorationFeatures(InteractionRuntime):
             uc.set_color(feature.actor_name, feature.color)
             uc.set_collision(feature.actor_name, False)
             uc.set_movable(feature.actor_name, False)
+            if feature.kind == 'entrance':
+                # A projecting marker blade shares this physical entrance's
+                # mask; it is neither a functional door nor a nameplate.
+                blade = feature.actor_name + '_BLADE'
+                position, orientation, scale = entrance_blade_pose(feature)
+                uc.spawn_bp_asset(asset_path('BP_Table_C'), blade)
+                uc.set_location(position, blade)
+                uc.set_orientation(orientation, blade)
+                uc.set_scale(scale, blade)
+                uc.set_color(blade, feature.color)
+                uc.set_collision(blade, False)
+                uc.set_movable(blade, False)
 
     def visible(self, feature, position, yaw, mask):
         delta = (position[0] - feature.position[0], position[1] - feature.position[1])
         distance = math.hypot(*delta)
-        limit = 3500 if feature.kind in ("nameplate", "entrance") else INTERACTION_RANGE_CM
+        limit = 6000 if feature.kind == 'entrance' else 3500 if feature.kind == 'nameplate' else INTERACTION_RANGE_CM
         # Do not read reverse faces through the prop or from above its facade.
         if distance > limit or sum(a * b for a, b in zip(delta, feature.outward)) < 0:
             return None
@@ -113,7 +137,7 @@ class ExplorationFeatures(InteractionRuntime):
             return "Target unavailable; select a currently visible information source."
         venue = self.env.scenario.venue_by_id(point.venue_id)
         if not self.env._can_inspect_zone(agent, venue):
-            return "This source is outside your permitted inspection area."
+            return "This source has a fixed inspection permission for this episode. Changing position does not grant permission; movement and meeting here remain allowed."
         kin = self.env.get_kinematic_state(agent)
         position = (kin["position"].x, kin["position"].y)
         if self.visible(self.features[point.interaction_id], position, kin["yaw_deg"], self.env._capture_frames("object_mask")[agent]) is None:
@@ -122,6 +146,19 @@ class ExplorationFeatures(InteractionRuntime):
 
     def sense(self, agent, position, yaw, frame, mask, *, remember=True):
         records, sources, approaches = [], [], []
+        named = {f.venue_id for f in self.features.values() if f.kind == 'nameplate'
+                 and (f.feature_id in self.env.memory.observed[agent] or self.visible(f, position, yaw, mask) is not None)}
+        for landmark in self.env.scenario.landmarks:
+            bounds = mask_bounds(mask, landmark.mask_color_rgb, 150)
+            if bounds is None or abs(relative_angle(position, yaw, landmark.position)) > 70:
+                continue
+            label = landmark.visual_summary.split('.')[0]
+            records.append({'feature_id': handle('landmark_', landmark.landmark_id), 'kind': 'landmark',
+                            'label': label, 'distance_m': round(math.dist(position, landmark.position[:2]) / 100, 1),
+                            'relative_angle_deg': round(relative_angle(position, yaw, landmark.position))})
+            x1, y1, _, _ = bounds
+            cv2.putText(frame, label, (max(0, min(x1, frame.shape[1] - 220)), max(14, y1 - 5)),
+                        cv2.FONT_HERSHEY_SIMPLEX, .42, (80, 230, 255), 1, cv2.LINE_AA)
         # Building visibility conveys a generic feature, not the hidden venue name.
         for venue in self.env.scenario.venues:
             bounds = mask_bounds(mask, venue.mask_color_rgb, 150)
@@ -135,8 +172,10 @@ class ExplorationFeatures(InteractionRuntime):
                 continue
             alias = self.aliases[feature.venue_id]
             record = {"feature_id": fid, "kind": feature.kind, "label": feature.label,
-                      "venue_id": alias, "distance_m": round(math.dist(position, feature.position[:2]) / 100, 1),
+                      "distance_m": round(math.dist(position, feature.position[:2]) / 100, 1),
                       "relative_angle_deg": round(relative_angle(position, yaw, feature.position))}
+            if feature.venue_id in named:
+                record['venue_id'] = alias
             records.append(record)
             x1, y1, x2, y2 = bounds
             cv2.rectangle(frame, (x1, y1), (x2, y2), (80, 230, 255), 2)
@@ -149,7 +188,8 @@ class ExplorationFeatures(InteractionRuntime):
             approaches.append((fid, target, f"approach {feature.label}"))
             if fid in self.points:
                 point = self.points[fid]
-                sources.append({"interaction_id": fid, "venue_id": alias, "kind": feature.kind,
+                sources.append({"interaction_id": fid, "kind": feature.kind,
+                                **({'venue_id': alias} if feature.venue_id in named else {}),
                                 "label": point.kind.label, "duration_ticks": point.kind.ticks,
                                 "visible": True,
                                 "permitted": self.env._can_inspect_zone(agent, self.env.scenario.venue_by_id(feature.venue_id)),

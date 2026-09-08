@@ -12,14 +12,52 @@ def summarize_navigation(trajectory):
     agents = defaultdict(lambda: {"decisions": 0, "no_options": 0, "one_option": 0,
                                   "multiple_options": 0, "multiple_directions": 0, "max_options": 0,
                                   "side_opening_choices": 0, "recovery_choices": 0,
-                                  "successful_local_moves": 0, "blocked_local_moves": 0})
-    for row in trajectory:
+                                  "successful_local_moves": 0, "blocked_local_moves": 0,
+                                  'total_actions': 0, 'completed_actions': 0, 'failed_actions': 0,
+                                  'blocked_actions': 0, 'waits': 0, 'communications': 0,
+                                  'first_entrance_tick': None, 'first_nameplate_tick': None,
+                                  'first_source_tick': None, 'first_successful_inspection_tick': None,
+                                  'distinct_named_venues': 0})
+    named = defaultdict(set)
+    completions = set()
+    for row_index, row in enumerate(trajectory):
+        for agent, observation in row.get('observations', {}).items():
+            stats = agents[agent]
+            tick = observation.get('step', row.get('step', row_index))
+            for feature in observation.get('visible_features', []):
+                kind = feature.get('kind')
+                key = ('first_entrance_tick' if kind == 'entrance' else 'first_nameplate_tick'
+                       if kind == 'nameplate' else 'first_source_tick' if kind in
+                       ('hours', 'access', 'services', 'meeting_area') else None)
+                if key and stats[key] is None:
+                    stats[key] = tick
+                if kind == 'nameplate':
+                    named[agent].add(feature.get('venue_id', feature.get('feature_id')))
+            stats['distinct_named_venues'] = len(named[agent])
+        for agent, result in row.get('info', {}).get('actions', {}).items():
+            tick = result.get('completed_tick', row.get('info', {}).get('step', row.get('step', row_index)))
+            key = (agent, tick)
+            if key in completions:
+                continue
+            completions.add(key)
+            stats = agents[agent]
+            outcome = result.get('result', '')
+            stats['completed_actions'] += 1
+            stats['failed_actions'] += outcome.endswith('_FAILED')
+            stats['blocked_actions'] += 'BLOCKED' in outcome
+            stats['successful_local_moves'] += outcome == 'LOCAL_MOVE_OK'
+            stats['blocked_local_moves'] += outcome == 'LOCAL_MOVE_BLOCKED'
+            if outcome == 'INSPECT_OK' and stats['first_successful_inspection_tick'] is None:
+                stats['first_successful_inspection_tick'] = tick
         for agent, turn in row.get("turns", {}).items():
             observation = row.get("observations", {}).get(agent, {})
             moves = observation.get("local_moves", [])
             count = len(moves)
             stats = agents[agent]
             stats["decisions"] += 1
+            stats['total_actions'] += 1
+            stats['waits'] += turn.get('choice') == 0 or turn.get('action') == 'WAIT'
+            stats['communications'] += turn.get('choice') == 4 or turn.get('action') == 'COMMUNICATE'
             stats["no_options" if count == 0 else "one_option" if count == 1 else "multiple_options"] += 1
             stats["max_options"] = max(stats["max_options"], count)
             directions = {move.get("direction", direction_word(move.get("relative_angle_deg", 0))) for move in moves}
@@ -29,11 +67,8 @@ def summarize_navigation(trajectory):
             selected = next((move for move in moves if move["affordance_id"] == turn.get("target_affordance_id")), {})
             stats["side_opening_choices"] += selected.get("observation_basis") == "visible_street_opening"
             stats["recovery_choices"] += selected.get("observation_basis") == "visible_nearby_pavement"
-            result = row.get("info", {}).get("actions", {}).get(agent, {}).get("result")
-            stats["successful_local_moves"] += result == "LOCAL_MOVE_OK"
-            stats["blocked_local_moves"] += result == "LOCAL_MOVE_BLOCKED"
     return {"evaluator_only": True, "agents": dict(agents),
-            "note": "Counts describe only actual policy decisions, not busy ticks. No runtime scores or route recommendations are provided."}
+            "note": "Decision counts exclude busy ticks; completion counts include actions finishing while busy. No runtime scores or route recommendations are provided."}
 
 
 def write_navigation_report(run_dir, trajectory):

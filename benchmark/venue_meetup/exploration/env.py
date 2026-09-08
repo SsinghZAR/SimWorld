@@ -30,12 +30,18 @@ class ExplorationEnv(TargetedVenueEnv):
         self._reset_exploration()
 
     def _reset_exploration(self):
+        self._exploration_geometry = None
         self.memory = DiscoveryMemory(self.agent_ids)
         self.interactions = ExplorationFeatures(self)
         self.local_navigation = LocalNavigator(self)
         self.memory_results = {agent: [] for agent in self.agent_ids}
         self.histories = {agent: EpisodeHistory() for agent in self.agent_ids}
         self.unsent_receipts = {agent: [] for agent in self.agent_ids}
+
+    def _spawn_static_scene(self):
+        super()._spawn_static_scene()
+        from .geometry import ExplorationGeometry
+        self._exploration_geometry = ExplorationGeometry(self.scenario)
 
     def _make_interactions(self):
         return ExplorationFeatures(self)
@@ -84,6 +90,7 @@ class ExplorationEnv(TargetedVenueEnv):
                         for ident, sentences in self.revealed_evidence.get(agent, {}).items()}
             observations[agent] = {
                 "protocol": "exploration_v1", "local_navigation_version": "fairness_v3",
+                'discovery_version': 'staged_frontage_v2',
                 "perception_assistance": "visibility-gated labels and local corridor/opening geometry",
                 "agent_id": agent, "step": self.step_index, "roster": list(self.agent_ids),
                 "objective": "Find a venue satisfying both visitors' hard requirements and meet there by closing.",
