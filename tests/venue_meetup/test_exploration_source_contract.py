@@ -53,6 +53,11 @@ def test_category_legend_is_complete_neutral_and_arrival_is_explicit():
     assert not any(word in legend.lower() for word in ('first', 'should', 'recommend', 'partner', 'requirement', 'suitable'))
     prompt = build_exploration_prompt({})
     assert legend in prompt
+    assert f'one outdoor information panel for each of the {len(INTERACTION_KINDS)} source categories along its frontage' in prompt
+    assert 'not all panels appear in one view' in prompt
+    assert 'No indoor interactions are implemented.' in prompt
+    exterior_contract = prompt.split('Each candidate venue has', 1)[1].split('Names, types', 1)[0]
+    assert not any(phrase in exterior_contract.lower() for phrase in ('should', 'first', 'recommend', 'turn left', 'turn right', 'suitable'))
     assert 'independently randomized' in prompt
     assert 'rendezvous reference is the visible entrance marker' in prompt
     assert 'reading positions, not meeting-position markers' in prompt

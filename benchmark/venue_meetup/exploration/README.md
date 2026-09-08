@@ -64,6 +64,10 @@ derived from the same interaction definitions that govern inspection. The prompt
 explains each category; no property values are supplied before inspection.
 Source panels use their information labels. Shell names, types and appearance
 do not establish independently randomized properties such as shelter or seating.
+Each candidate venue has one outdoor panel for each of the four source categories
+along its frontage. Viewpoint, range and occlusion can hide panels from a given
+view; no indoor interactions are implemented. This describes available
+interactions and does not make a claim about every building asset's collision.
 
 The visible entrance marker is the rendezvous reference. Information panels,
 including meeting-area information, are reading positions and can lie outside

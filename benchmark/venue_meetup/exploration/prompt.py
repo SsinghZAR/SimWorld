@@ -2,6 +2,8 @@
 
 import json
 
+from benchmark.venue_meetup.interactions import INTERACTION_KINDS
+
 from .corridors import BRANCH_ENTRY_CM, RECOVERY_RANGE_CM
 from .source_contract import source_legend
 
@@ -22,6 +24,8 @@ def build_exploration_prompt(timing, mode="minimal"):
         "Visible landmark labels describe only landmarks present in your current view. "
         "Unseen features are unknown. Sources reveal only their own facts after INSPECT completes. "
         f"{source_legend()} "
+        f"Each candidate venue has one outdoor information panel for each of the {len(INTERACTION_KINDS)} source categories along its frontage. "
+        "Different viewpoints, ranges and occlusion mean not all panels appear in one view. No indoor interactions are implemented. "
         "Names, types and appearance of prototype building shells do not confirm independently randomized venue properties. "
         "INSPECT reveals only the selected source categories, subject to its existing permission, on completion. "
         "The rendezvous reference is the visible entrance marker. Information panels, including meeting-area information, "
