@@ -26,4 +26,7 @@ def build_exploration_scenario(seed=17):
         build_scenario_from_plan,
     )
     scenario = build_scenario_from_plan(exploration_plan(), template_id=TEMPLATE_ID, seed=seed)
-    return replace(scenario, scenario_id=f'{TEMPLATE_ID}_seed_{seed}')
+    landmarks = [replace(item, visual_summary=item.visual_summary.removeprefix('West ').removeprefix('East '))
+                 if item.landmark_id in ('landmark_clock_tower', 'landmark_civic_hall') else item
+                 for item in scenario.landmarks]
+    return replace(scenario, scenario_id=f'{TEMPLATE_ID}_seed_{seed}', landmarks=landmarks)

@@ -30,7 +30,7 @@ or distance. No global landmark list or inferred street signs are supplied.
 Inspection permission is a fixed source/venue assignment for the episode;
 changing position cannot grant permission. Movement and meeting remain allowed.
 
-Natural-approach diagnostic (pending live validation):
+Natural-approach diagnostic:
 
 ```powershell
 .\.venv\Scripts\python.exe -m benchmark.venue_meetup.exploration.frontage_smoke `
@@ -46,6 +46,25 @@ source ticks; top-down/coarse-map artifacts are evaluator-only and captured afte
 the agent-camera checks. Navigation diagnostics separately count decisions,
 completions (including busy inspections), failures, observation milestones and
 distinct nameplates; these statistics are never runtime feedback.
+
+The accepted `runs/venue_meetup/frontage_preflight_v2c/report.json` validates
+four physical street-to-frontage approaches and all 16 source inspections on
+the balanced 3x3 map. Its evaluator-selected LOOK headings are a physical access
+check, not evidence that an unaided policy will find the same sequence.
+
+Visible information sources expose static `reveals_traits` category coverage,
+derived from the same interaction definitions that govern inspection. The prompt
+explains each category; no property values are supplied before inspection.
+Source panels use their information labels. Shell names, types and appearance
+do not establish independently randomized properties such as shelter or seating.
+
+The visible entrance marker is the rendezvous reference. Information panels,
+including meeting-area information, are reading positions and can lie outside
+the meeting region. Local `arrived`/`reached_local_target` confirms only the
+selected endpoint, not venue suitability or a partner's arrival. No occupancy
+signal, hidden coordinates or new meeting marker is added. The balanced template
+also removes misleading West/East prefixes from its central landmark names;
+their IDs, positions and assets and the archived templates remain unchanged.
 
 Local static clearance uses measured oriented venue/landmark/building boxes and
 authored shell footprints with a 50cm pawn margin. This exploration-only geometry

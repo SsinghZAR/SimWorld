@@ -11,8 +11,8 @@ from benchmark.venue_meetup.building_catalog import asset_path
 from benchmark.venue_meetup.exploration.movement import handle, relative_angle
 from benchmark.venue_meetup.interaction_runtime import InteractionRuntime
 from benchmark.venue_meetup.interactions import (
-    INTERACTION_KINDS,
     INTERACTION_RANGE_CM,
+    KINDS_BY_KEY,
     InteractionPoint,
 )
 
@@ -77,12 +77,12 @@ class ExplorationFeatures(InteractionRuntime):
                 color_id = index * len(kinds) + offset
                 color = (14 + 27 * (color_id % 8), 18 + 27 * ((color_id // 8) % 8), 211 - 27 * (color_id // 64))
                 position = (round(cx + nx * 350 - ny * tangent, 2), round(cy + ny * 350 + nx * tangent, 2), z)
-                label = self.names[venue.venue_id] if kind == "nameplate" else kind.replace("_", " ")
+                source = KINDS_BY_KEY.get(kind)
+                label = self.names[venue.venue_id] if kind == "nameplate" else source.label if source else kind.replace("_", " ")
                 feature = Feature(fid, venue.venue_id, kind, position, outward, color, label,
                                   (1.0, 2.0 if kind == "nameplate" else 1.1, .4))
                 self.features[fid] = feature
-                if kind in {item.key for item in INTERACTION_KINDS}:
-                    source = next(item for item in INTERACTION_KINDS if item.key == kind)
+                if source:
                     self.points[fid] = InteractionPoint(fid, venue.venue_id, source, position,
                                                        math.degrees(math.atan2(ny, nx)) + 90, color, feature.scale)
 
@@ -191,6 +191,7 @@ class ExplorationFeatures(InteractionRuntime):
                 sources.append({"interaction_id": fid, "kind": feature.kind,
                                 **({'venue_id': alias} if feature.venue_id in named else {}),
                                 "label": point.kind.label, "duration_ticks": point.kind.ticks,
+                                'reveals_traits': list(point.kind.traits),
                                 "visible": True,
                                 "permitted": self.env._can_inspect_zone(agent, self.env.scenario.venue_by_id(feature.venue_id)),
                                 "checked": any(item["interaction_id"] == fid for item in self.history[agent])})

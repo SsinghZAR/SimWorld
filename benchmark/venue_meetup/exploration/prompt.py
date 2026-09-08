@@ -3,6 +3,7 @@
 import json
 
 from .corridors import BRANCH_ENTRY_CM, RECOVERY_RANGE_CM
+from .source_contract import source_legend
 
 
 def build_exploration_prompt(timing, mode="minimal"):
@@ -20,6 +21,12 @@ def build_exploration_prompt(timing, mode="minimal"):
         "Nameplates require reading within 35m; information panels require 12m. All require current visible masks and front-facing views. "
         "Visible landmark labels describe only landmarks present in your current view. "
         "Unseen features are unknown. Sources reveal only their own facts after INSPECT completes. "
+        f"{source_legend()} "
+        "Names, types and appearance of prototype building shells do not confirm independently randomized venue properties. "
+        "INSPECT reveals only the selected source categories, subject to its existing permission, on completion. "
+        "The rendezvous reference is the visible entrance marker. Information panels, including meeting-area information, "
+        "are reading positions, not meeting-position markers. Local movement arrived/reached_local_target means only "
+        "the selected endpoint was reached, not that the venue is suitable or that a partner has arrived. "
         "Existing inspection-zone permissions apply even though movement is unrestricted. Sources show permitted.\n"
         "A source's permitted flag is a fixed assignment for this episode. Changing position does not grant inspection permission; movement and meeting there remain allowed.\n"
         "Use the named action field: WAIT (1 tick); STEP_FORWARD (duration<=0.75 engine seconds, direction 0 forward/1 backward; 1 tick); "

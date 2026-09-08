@@ -95,3 +95,30 @@ Add a separately versioned balanced 3x3 exploration layout, preserving the old m
 - Astra's full suite: 476 tests passed; focused tests, import sorting and whitespace checks passed.
 - Fresh-backend live `pedestrian_preflight_final_fairness/report.json`: passed. Both agents cleared the head-on encounter within two actions, progressing 39.02 m and 35.46 m; measured per-action distance, selected corridor and restored controller settings passed. One initial blocked action remains an honest receipt, not a permanent deadlock.
 - The accepted 16-source frontage sweep remains applicable: this session did not change source geometry, perception or short entrance approaches. Retry the paired model evaluation under a new run name and preserve the incomplete attempt.
+
+### Frozen balanced comparison — seed 7 complete (12:24 UTC)
+
+- Run `fairness_v4_balanced_minimax_pair_retry`, code `3401f3c`, MiniMax-M3 thinking disabled, balanced 3x3, two agents, original 60-tick/30-minute deadline. Seed 7 completed normally; no provider errors or artifact errors.
+- Final score 0.125, no meetup: one agent settled at a venue with quality 0.25, yielding arrival fraction 0.5. This is partial credit, not task success. Both agents identified one venue; five source inspections completed in total.
+- Zero blocked local moves. Agent 0 made four successful local moves and 43 WAIT actions; agent 1 made 53 successful local moves, seven side-opening choices, and one invalid attempt without a current move handle. Measured local movement was 74.13 m / 1605.59 m. The minimap shows repeated city loops, not physical immobility.
+- Only three messages were delivered. The pair did not exchange both private needs or useful directions before committing. Agent 0 eventually inspected crowding but did not know that it conflicted with the partner's requirement. These are substantive coordination/planning failures.
+
+### Iteration 4 — evidence and scoped plan (12:34 UTC)
+
+- Astra's read-only audit found no inaccessible required fact: each owner can inspect all source types at its two assigned venues. Selective inspection is plausibly feasible within 60 ticks, but exhaustive four-source sweeps consumed 22 ticks per venue in the physical reference. Timing difficulty is not calibrated by those reference sweeps.
+- Agent-facing source categories are underdocumented. Both seeds expect access information to establish crowding/shelter/capacity, and infer randomized traits from venue type. Plan: a neutral source-category legend derived from shared InteractionKind definitions; visible source entries advertise covered trait categories, never values or suitability. Source labels should say information rather than imply a physical meeting region.
+- Arrival audit: source-target arrived=true means local endpoint reached, not meeting arrival. Seed 7 agent 0 was 9.63 m from the region center at tick 6 (outside), then 2.16 m away at ticks 28/35 (inside). Later waiting is not an arrival defect. Clarify that the visible entrance marker is the rendezvous reference and information panels are reading positions. Do not expose an ungrounded hidden-region occupancy signal or change scoring.
+- Balanced-map landmarks lie on a north-south axis but inherited West/East prefixes. Remove those misleading prefixes in this experimental template only, preserving IDs, positions, assets and archived template snapshots.
+- Keep the running environment/policy code frozen through seed 17. Afterwards Astra implements only this source/arrival/label clarification, with privacy, category, geometry-contract and archived-snapshot tests. Compare thinking-disabled/enabled policies separately on the same next checkpoint; do not attribute a model-mode change solely to environment design.
+
+### Frozen balanced comparison — seed 17 complete (12:36 UTC)
+
+- Same `3401f3c` environment/policy code completed 60 ticks, 117 decisions, score 0.0, no meetup. No empty model responses, explicit provider errors or artifact errors. Fifteen messages were delivered; agents exchanged requirements, but spent substantial time making unverified appearance-based assumptions and searching without a reliable return route.
+- Zero blocked local moves; 39/30 successful local moves and seven/five side-opening choices. Agent 0 completed no inspections; agent 1 completed three at one venue. Each identified two venue nameplates. Five invalid actions occurred in total. Measured local movement was 1049.99 m / 728.28 m.
+- These paired runs demonstrate restored physical access and route choices, not calibrated task difficulty or successful social reasoning. Both seeds have the same optimal site, so a different winning-side seed is needed next.
+
+### Iteration 4 — accepted interface checkpoint (12:43 UTC)
+
+- Astra implemented the scoped source legend/visible covered-trait metadata, explicit information-panel labels, entrance rendezvous/local-endpoint wording and experimental-only neutral landmark names. No geometry, masks, costs, permissions, scoring, action schema or default protocol changes.
+- Astra's full suite: 482 tests passed; focused 17 tests passed; import sorting and whitespace checks passed. Tests cover hidden-truth-invariant source metadata, absent/occluded sources, no evidence before completion, entrance target membership, and unchanged archived maps.
+- Next frozen comparisons use the same 8192-token output ceiling for both thinking-enabled and thinking-disabled MiniMax-M3 policies. This is a separately recorded policy-compute condition; the earlier disabled runs used a 2048 ceiling. Seed 31 changes the optimal venue to the opposite side. A fresh owned backend replaces the completed batch's backend.
