@@ -122,3 +122,15 @@ Add a separately versioned balanced 3x3 exploration layout, preserving the old m
 - Astra implemented the scoped source legend/visible covered-trait metadata, explicit information-panel labels, entrance rendezvous/local-endpoint wording and experimental-only neutral landmark names. No geometry, masks, costs, permissions, scoring, action schema or default protocol changes.
 - Astra's full suite: 482 tests passed; focused 17 tests passed; import sorting and whitespace checks passed. Tests cover hidden-truth-invariant source metadata, absent/occluded sources, no evidence before completion, entrance target membership, and unchanged archived maps.
 - Next frozen comparisons use the same 8192-token output ceiling for both thinking-enabled and thinking-disabled MiniMax-M3 policies. This is a separately recorded policy-compute condition; the earlier disabled runs used a 2048 ceiling. Seed 31 changes the optimal venue to the opposite side. A fresh owned backend replaces the completed batch's backend.
+
+### Iteration 4b — rejected API mode and evaluation-integrity correction (12:44 UTC)
+
+- `fairness_v5_source_contract_thinking_pair` is INCOMPLETE and excluded from agent performance results. The live MiniMax-M3 endpoint rejected thinking.type=enabled with HTTP 400, explicitly allowing adaptive/disabled. Existing CLI/client documentation incorrectly accepted enabled.
+- The client swallowed those errors into null parsed responses, which the policy converted into WAIT actions. Parent detected null records immediately, inspected the provider error, verified/stopped only this run's Python processes, and preserved artifacts. No task score from this attempt is valid.
+- Next Astra coding session: reject this unsupported MiniMax-M3 configuration before backend/API use; in exploration evaluation preserve and stop on unusable/null/error policy responses before advancing the environment, rather than silently scoring fallback WAITs. Preserve valid model-selected WAIT and invalid-action time costs, other protocols/providers, credentials handling and all environment semantics. Retry with the supported adaptive mode under a new run name after validation.
+
+### Iteration 4b — accepted evaluation-integrity checkpoint (12:51 UTC)
+
+- Astra added early MiniMax-M3 configuration validation and an exploration-only pre-step output guard. Unusable/error responses retain model records plus generic `policy_failure.json` with status=incomplete, then abort before stepping/scoring. Valid dictionary/typed actions, explicit WAIT, unknown JSON actions and scripted records retain existing handling. No shared LLM-client refactor or targeted/legacy runtime change.
+- Full suite: 494 tests passed, including 12 integrity tests that exercise the actual case runner with a mocked backend. Final CLI-help clarification also passed those 12 tests; import sorting and whitespace checks passed.
+- Retry uses supported `adaptive`, not enabled, under a new run name and a fresh backend. Adaptive/disabled comparisons retain the same 8192-token ceiling; provider-mode attempts without usable actions remain excluded.

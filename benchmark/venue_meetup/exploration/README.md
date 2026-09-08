@@ -3,6 +3,13 @@
 This is an **opt-in experiment**, not a replacement for the targeted social
 reference. The default CLI protocol remains `targeted`.
 
+MiniMax-M3 accepts `--reasoning adaptive` or `--reasoning disabled`; `enabled`
+is rejected before backend/client construction. Exploration provider errors or
+absent/unusable structured responses abort the case before an action tick.
+Offending model records and `policy_failure.json` are preserved with an
+`incomplete` status; the aborted case receives no final task score. Explicit WAIT
+and invalid actions supplied as JSON retain their existing paid semantics.
+
 ## Balanced layout and staged frontage discovery
 
 The opt-in `rosebank_grid_3x3_exploration_v1` template places two venues in each

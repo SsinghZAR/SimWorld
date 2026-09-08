@@ -19,6 +19,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - dry-run environments may not install OpenCV.
     cv2 = None
 
+from benchmark.venue_meetup._core.action_space import VenueAgentTurn
 from benchmark.venue_meetup._core.policy import (
     ScriptedVenueNavPolicy,
     ScriptedVenueSmokePolicy,
@@ -389,12 +390,37 @@ def capture_frames(observations: dict[str, dict[str, Any]]) -> dict[str, Any]:
     return {agent_id: observation["ego_view"] for agent_id, observation in observations.items()}
 
 
+def validate_policy_configuration(args):
+    if (getattr(args, 'policy', None) == 'minimax'
+            and str(getattr(args, 'provider', '')).lower() == 'minimax'
+            and str(getattr(args, 'model', '')).lower() == 'minimax-m3'
+            and getattr(args, 'reasoning', None) == 'enabled'):
+        raise ValueError('MiniMax-M3 supports reasoning adaptive or disabled; enabled is not supported.')
+
+
+def validate_exploration_policy_records(case_dir, tick, records, model_records):
+    """Abort absent/provider-failed output before any paid environment action."""
+    unusable = [record for record in records if record.get('error') or
+                ('raw_response' in record and not isinstance(record['raw_response'], (dict, VenueAgentTurn)))]
+    if unusable:
+        write_jsonl(case_dir / 'model_responses.jsonl', model_records)
+        write_json(case_dir / 'policy_failure.json', {
+            'status': 'incomplete', 'tick': tick,
+            'agents': sorted({str(record.get('agent_id', 'unknown')) for record in unusable}),
+            'reason': 'Policy returned an error or no usable structured response; no action tick was advanced.',
+        })
+        raise RuntimeError('Exploration policy output unavailable; case is incomplete and unscored.')
+
+
 def make_policy(args: argparse.Namespace, *, prompt_mode: str | None = None):
     """Construct the requested policy."""
+    validate_policy_configuration(args)
 
     if args.policy == "scripted":
         if getattr(args, "protocol", "legacy") == "exploration":
-            from benchmark.venue_meetup.exploration.scripted import ExplorationSmokePolicy
+            from benchmark.venue_meetup.exploration.scripted import (
+                ExplorationSmokePolicy,
+            )
             return ExplorationSmokePolicy()
         if getattr(args, "protocol", "legacy") == "targeted":
             from benchmark.venue_meetup.targeted_scripted import TargetedScriptedPolicy
@@ -434,6 +460,7 @@ def run_case(
     condition: ConditionSpec | None = None,
 ) -> dict[str, Any]:
     """Run one live venue-meetup episode and write artifacts."""
+    validate_policy_configuration(args)
 
     # Resolve once at the case boundary so the environment, policy, metadata,
     # and dry-run path all share exactly the same immutable configuration.
@@ -551,9 +578,11 @@ def run_case(
             if ready_observations and decision_rounds >= scenario.max_steps:
                 raise RuntimeError("Decision safety cap reached before closing; run is incomplete, not an agent failure")
             turns, records = policy.act_all(ready_observations) if ready_observations else ({}, [])
+            model_records.extend({"step": step_index, **record} for record in records)
+            if exploring:
+                validate_exploration_policy_records(case_dir, step_index, records, model_records)
             decision_rounds += bool(ready_observations)
             next_observations, rewards, done, info = env.step(turns)
-            model_records.extend({"step": step_index, **record} for record in records)
             trajectory.append(
                 {
                     "step": step_index,
@@ -610,7 +639,9 @@ def run_case(
         scores["token_count"] = token_count(model_records)
         social = compute_social_metrics(scenario, trajectory)
         if exploring:
-            from benchmark.venue_meetup.exploration.navigation_report import write_navigation_report
+            from benchmark.venue_meetup.exploration.navigation_report import (
+                write_navigation_report,
+            )
             write_navigation_report(case_dir, trajectory)
             social["interpretation_note"] = "Legacy canonical-ID message metrics are not calibrated for exploration aliases/names. Use raw transcript and discovery provenance; do not interpret zeros as lack of sharing."
             write_json(case_dir / "discovery.json", {"events": env.memory.events, "notebooks": env.memory.notes,
@@ -692,7 +723,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default="MiniMax-M3")
     parser.add_argument("--base-url")
     parser.add_argument("--max-tokens", type=int, default=2048)
-    parser.add_argument("--reasoning", choices=["enabled", "adaptive", "disabled"], default="disabled", help="MiniMax-M3 thinking mode. 'disabled' skips chain-of-thought (fewer output tokens, lower latency).")
+    parser.add_argument("--reasoning", choices=["enabled", "adaptive", "disabled"], default="disabled", help="MiniMax-M3 supports adaptive/disabled. enabled is retained for other compatible backends and rejected for MiniMax-M3. disabled skips chain-of-thought.")
     parser.add_argument("--temperature", type=float, default=0)
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--vision-max-width", type=int, default=512)
@@ -780,6 +811,7 @@ def main() -> int:
     """CLI entrypoint."""
 
     args = build_parser().parse_args()
+    validate_policy_configuration(args)
     if not args.dry_run and not backend_reachable(args.ip, args.port, args.connect_timeout):
         print(f"UnrealCV backend is not reachable at {args.ip}:{args.port}", file=sys.stderr)
         return 1
