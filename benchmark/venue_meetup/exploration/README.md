@@ -76,7 +76,10 @@ and the existing meeting radius; these are physical location facts, not occupanc
 suitability, partner state or score. Its visible approach targets the same center.
 The extended frontage diagnostic records its starting position outside the region,
 then checks a paid physical return from the final information panel to this marker.
-This added marker check awaits live validation separately from the accepted
+This added marker check passed live at all four venues in
+`runs/venue_meetup/frontage_ground_marker_final` (seed 31): all 16 source
+inspections and four paid outside-to-inside marker approaches passed. This is
+an evaluator-reference physical check, not a model social success. It extends the accepted
 four-approach/16-inspection source preflight above.
 Information panels,
 including meeting-area information, are reading positions and can lie outside

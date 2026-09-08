@@ -12,7 +12,9 @@ Exploration now has private factual action receipts and sent-message history,
 bounded physical pedestrian passing, measured building-footprint clearance,
 separate entrance/nameplate/source discovery, visible landmark labels and a
 neutral source-category legend. Information panels are reading locations;
-the visible entrance marker is the rendezvous reference. All four source categories
+the visible ground meeting-point marker beside the entrance is the rendezvous
+reference. It is centered on the unchanged scoring region, with visibility-gated
+distance/radius metadata, not suitability or partner information. All four source categories
 have outdoor panels along each candidate frontage; they need not be visible from
 one viewpoint, and no indoor interactions are implemented. Local-target arrival
 does not establish suitability or partner arrival. Source permissions remain
@@ -22,7 +24,10 @@ Accepted physical diagnostics: `runs/venue_meetup/pedestrian_preflight_final_fai
 passed the head-on encounter within two actions, and
 `runs/venue_meetup/frontage_preflight_v2c` passed four physical street approaches
 and all 16 source inspections. The latter uses evaluator-selected LOOK headings
-and is not a social-solving policy. The offline suite currently passes 514 tests.
+and is not a social-solving policy. The newer
+`runs/venue_meetup/frontage_ground_marker_final` also passed all 16 source
+inspections and four paid returns from outside into the existing meeting regions
+using visible ground markers. The offline suite currently passes 516 tests.
 
 Completed balanced-map MiniMax-M3 thinking-disabled seeds 7/17 under `3401f3c`
 scored 0.125/0.0, with no successful meetup and zero blocked local moves.
