@@ -34,6 +34,12 @@ scored 0.125/0.0, with no successful meetup and zero blocked local moves.
 Both exposed unverified assumptions, source-category confusion and poor route
 coordination; this is not proof of calibrated difficulty. Follow-up source-contract
 comparisons are recorded in `changelog.md`, including any incomplete attempts.
+Final grounded-marker checkpoint `0dc572e` completed MiniMax seeds 31/7 with
+scores 0.0/0.0 and no meetup. Physical checks passed, but end-to-end difficulty
+is not calibrated; seed 7 still recorded four blocked moves. See
+`runs/venue_meetup/fairness_v7_grounded_meetup_minimax_pair` for the final complete
+transcripts, trajectories and metadata. The three-hour iteration was stopped
+with the owned backend shut down; do not resume automatically.
 
 Supported MiniMax-M3 modes are `adaptive` and `disabled`. The live API rejected
 `enabled`; the CLI now rejects it before backend/client construction. Exploration
