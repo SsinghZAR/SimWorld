@@ -12,7 +12,9 @@ Exploration now has private factual action receipts and sent-message history,
 bounded physical pedestrian passing, measured building-footprint clearance,
 separate entrance/nameplate/source discovery, visible landmark labels and a
 neutral source-category legend. Information panels are reading locations;
-the visible entrance marker is the rendezvous reference. Local-target arrival
+the visible entrance marker is the rendezvous reference. All four source categories
+have outdoor panels along each candidate frontage; they need not be visible from
+one viewpoint, and no indoor interactions are implemented. Local-target arrival
 does not establish suitability or partner arrival. Source permissions remain
 fixed; changing position does not grant them. Costs and final scoring are unchanged.
 
@@ -20,7 +22,7 @@ Accepted physical diagnostics: `runs/venue_meetup/pedestrian_preflight_final_fai
 passed the head-on encounter within two actions, and
 `runs/venue_meetup/frontage_preflight_v2c` passed four physical street approaches
 and all 16 source inspections. The latter uses evaluator-selected LOOK headings
-and is not a social-solving policy. The offline suite currently passes 494 tests.
+and is not a social-solving policy. The offline suite currently passes 514 tests.
 
 Completed balanced-map MiniMax-M3 thinking-disabled seeds 7/17 under `3401f3c`
 scored 0.125/0.0, with no successful meetup and zero blocked local moves.
@@ -32,8 +34,9 @@ Supported MiniMax-M3 modes are `adaptive` and `disabled`. The live API rejected
 `enabled`; the CLI now rejects it before backend/client construction. Exploration
 evaluation aborts on unusable/error policy records before stepping or scoring,
 retaining `policy_failure.json` with status `incomplete`. Never count these cases
-as failed social episodes. Valid model-selected WAIT/invalid JSON-object actions
-retain their normal time cost.
+as failed social episodes. Valid model-selected WAIT and invalid actions encoded
+as JSON objects retain their normal time cost. Malformed scalar/nonfinite action
+fields become generic paid failures rather than being mislabeled provider outages.
 
 Example current exploration command (credentials stay in local environment configuration):
 
