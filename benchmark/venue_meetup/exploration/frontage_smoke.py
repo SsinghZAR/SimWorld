@@ -134,7 +134,28 @@ def main():
                 result = env.last_actions_internal.get(agent, {})
                 report['sources'][kind] = {'passed': result.get('result') == 'INSPECT_OK',
                                             'tick': env.step_index, 'result': env._public_result(result)}
+            marker = features['meeting_point']
+            report.update(rendezvous_marker_seen=False, marker_approach_succeeded=False, inside_region=False)
+            report['marker_start_position_internal'] = env._positions()[agent]
+            report['marker_start_inside_region'] = venue.region.contains(env._positions()[agent])
+            if not env.terminated:
+                face(marker.position)
+                seen = any(f['feature_id'] == marker.feature_id for f in observations[agent]['visible_features'])
+                report['rendezvous_marker_seen'] = seen
+                ident = handle('approach_', marker.feature_id)
+                if seen and any(m['affordance_id'] == ident for m in observations[agent]['local_moves']):
+                    step({'action': 'MOVE_LOCAL', 'target_affordance_id': ident})
+                    report['marker_approach_succeeded'] = env.last_actions_internal.get(agent, {}).get('result') == 'LOCAL_MOVE_OK'
+                else:
+                    report['marker_failure_reason'] = 'Ground marker or current approach handle unavailable.'
+                report['inside_region'] = venue.region.contains(env._positions()[agent])
+                if not report['marker_approach_succeeded'] or not report['inside_region']:
+                    report.setdefault('marker_failure_reason', 'Physical marker approach did not finish inside the meeting region.')
+            else:
+                report['marker_failure_reason'] = 'Episode ended before ground marker check.'
             report['passed'] = (report['entrance_seen'] and report['nameplate_seen']
+                                and report['rendezvous_marker_seen'] and report['marker_approach_succeeded'] and report['inside_region']
+                                and not report['marker_start_inside_region']
                                 and report['entrance_approach_attempted'] and report['entrance_approach_succeeded']
                                 and all(s['passed'] for s in report['sources'].values())
                                 and len(report['sources']) == 4 and all(a['empty_rewards'] for a in report['actions']))

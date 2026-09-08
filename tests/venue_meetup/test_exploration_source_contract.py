@@ -59,7 +59,7 @@ def test_category_legend_is_complete_neutral_and_arrival_is_explicit():
     exterior_contract = prompt.split('Each candidate venue has', 1)[1].split('Names, types', 1)[0]
     assert not any(phrase in exterior_contract.lower() for phrase in ('should', 'first', 'recommend', 'turn left', 'turn right', 'suitable'))
     assert 'independently randomized' in prompt
-    assert 'rendezvous reference is the visible entrance marker' in prompt
+    assert 'visible ground meeting point beside the entrance' in prompt
     assert 'reading positions, not meeting-position markers' in prompt
     assert 'arrived/reached_local_target' in prompt
     assert 'Disclose your needs' not in prompt

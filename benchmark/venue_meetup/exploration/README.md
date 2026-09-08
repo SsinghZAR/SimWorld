@@ -69,11 +69,20 @@ along its frontage. Viewpoint, range and occlusion can hide panels from a given
 view; no indoor interactions are implemented. This describes available
 interactions and does not make a claim about every building asset's collision.
 
-The visible entrance marker is the rendezvous reference. Information panels,
+The visible ground meeting-point marker beside the entrance is the rendezvous
+reference. One small noncolliding horizontal marker sits at each existing meeting
+region center. Only its current visible mask within 20m exposes local distance
+and the existing meeting radius; these are physical location facts, not occupancy,
+suitability, partner state or score. Its visible approach targets the same center.
+The extended frontage diagnostic records its starting position outside the region,
+then checks a paid physical return from the final information panel to this marker.
+This added marker check awaits live validation separately from the accepted
+four-approach/16-inspection source preflight above.
+Information panels,
 including meeting-area information, are reading positions and can lie outside
 the meeting region. Local `arrived`/`reached_local_target` confirms only the
 selected endpoint, not venue suitability or a partner's arrival. No occupancy
-signal, hidden coordinates or new meeting marker is added. The balanced template
+signal or hidden coordinates are supplied. The balanced template
 also removes misleading West/East prefixes from its central landmark names;
 their IDs, positions and assets and the archived templates remain unchanged.
 

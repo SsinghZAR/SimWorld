@@ -85,6 +85,20 @@ class ExplorationFeatures(InteractionRuntime):
                 if source:
                     self.points[fid] = InteractionPoint(fid, venue.venue_id, source, position,
                                                        math.degrees(math.atan2(ny, nx)) + 90, color, feature.scale)
+        # Append separately: never change the original six features' colour stride.
+        used_colors = {f.color for f in self.features.values()} | {
+            item.mask_color_rgb for item in (*env.scenario.venues, *env.scenario.landmarks)}
+        for index, venue in enumerate(env.scenario.venues):
+            serial = index
+            color = (245, 190, 31 + serial)
+            while color in used_colors:
+                serial += 1
+                color = (245, 190 - serial // 225, 31 + serial % 225)
+            used_colors.add(color)
+            fid = handle('feature_', (env.scenario.seed, venue.venue_id, 'meeting_point'))
+            self.features[fid] = Feature(fid, venue.venue_id, 'meeting_point',
+                                         (*venue.region.center, 5), (0, 0), color,
+                                         'Ground meeting point', (1.2, 1.2, .025))
 
     def spawn(self):
         uc = self.env.communicator.unrealcv
@@ -94,7 +108,7 @@ class ExplorationFeatures(InteractionRuntime):
             uc.spawn_bp_asset(asset_path("BP_Table_C"), feature.actor_name)
             uc.set_location(feature.position, feature.actor_name)
             yaw = math.degrees(math.atan2(feature.outward[1], feature.outward[0])) + 90
-            uc.set_orientation((90, yaw, 0), feature.actor_name)
+            uc.set_orientation((0, 0, 0) if feature.kind == 'meeting_point' else (90, yaw, 0), feature.actor_name)
             uc.set_scale(feature.scale, feature.actor_name)
             uc.set_color(feature.actor_name, feature.color)
             uc.set_collision(feature.actor_name, False)
@@ -115,7 +129,7 @@ class ExplorationFeatures(InteractionRuntime):
     def visible(self, feature, position, yaw, mask):
         delta = (position[0] - feature.position[0], position[1] - feature.position[1])
         distance = math.hypot(*delta)
-        limit = 6000 if feature.kind == 'entrance' else 3500 if feature.kind == 'nameplate' else INTERACTION_RANGE_CM
+        limit = 2000 if feature.kind == 'meeting_point' else 6000 if feature.kind == 'entrance' else 3500 if feature.kind == 'nameplate' else INTERACTION_RANGE_CM
         # Do not read reverse faces through the prop or from above its facade.
         if distance > limit or sum(a * b for a, b in zip(delta, feature.outward)) < 0:
             return None
@@ -176,6 +190,8 @@ class ExplorationFeatures(InteractionRuntime):
                       "relative_angle_deg": round(relative_angle(position, yaw, feature.position))}
             if feature.venue_id in named:
                 record['venue_id'] = alias
+            if feature.kind == 'meeting_point':
+                record['meeting_radius_m'] = self.env.scenario.venue_by_id(feature.venue_id).region.radius / 100
             records.append(record)
             x1, y1, x2, y2 = bounds
             cv2.rectangle(frame, (x1, y1), (x2, y2), (80, 230, 255), 2)

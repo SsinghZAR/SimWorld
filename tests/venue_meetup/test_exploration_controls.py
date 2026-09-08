@@ -112,6 +112,6 @@ def test_feature_masks_and_names_are_unique_on_every_supported_scale(size):
     scenario = generate_scenario(seed=7, template_id=f"rosebank_grid_{size}x{size}_v0", hidden_profile=True)
     features = ExplorationFeatures(SimpleNamespace(scenario=scenario, agent_ids=[agent.agent_id for agent in scenario.agents]))
     colors = [feature.color for feature in features.features.values()]
-    assert len(colors) == len(set(colors)) == 6 * len(scenario.venues)
+    assert len(colors) == len(set(colors)) == 7 * len(scenario.venues)
     assert all(0 <= channel <= 255 for color in colors for channel in color)
     assert len(set(features.names.values())) == len(scenario.venues)
