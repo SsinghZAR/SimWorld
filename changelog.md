@@ -81,3 +81,17 @@ Add a separately versioned balanced 3x3 exploration layout, preserving the old m
 - Live `frontage_preflight_v2c/report.json`: all four venues passed, including physical entrance approaches and all 16 hours/access/services/meeting-area inspections. Each case starts on the adjacent street 30 m along the pavement; subsequent movement uses currently offered visible-feature handles and paid actions. Reference LOOK headings are evaluator-selected. This is a functional access diagnostic, not a model solving the social task.
 - Corrective sequence retained: original enlarged markers -> failed local approach because of legacy keep-out buffers -> measured footprints permit approach but large marker occludes panels -> modest elevated sign permits the complete source sequence.
 - Next evaluation: freeze this checkpoint for MiniMax-M3 thinking-disabled seeds 7 and 17 on the new balanced template, retaining the original 30-minute clock, private requirements, paid communication and final scoring.
+
+### Iteration 3 — quality audit and infrastructure recovery (12:02 UTC)
+
+- Saved balanced checkpoint as `e3cc29b` and launched `fairness_v4_balanced_minimax_pair` for seeds 7/17. The process stalled before the first action: Unreal logged the initial resume request/response but no subsequent scene request; no model responses or trajectory were produced. Preserve this as an incomplete infrastructure attempt, not an agent failure or a score.
+- Parent verified and stopped only the owned evaluation Python processes and the owned Unreal backend. A fresh backend will be used for retry; no failed artifact directory is deleted or reused.
+- Astra's read-only audit confirmed three corrections: direct-constructor compact/replay could serialize conflicting default action fields; evaluator discovery milestones included busy frames never supplied to a model; near-cap movement just below 40 m escaped the physics reserve.
+- Next coding plan: canonical named/numeric serialization with complete roundtrip tests, decision-only discovery milestones while preserving busy completions, apply the existing physical reserve throughout the near-cap interval, and remove the diagnostic's hardcoded four-venue success count. No scoring, information, layout, or strategy changes.
+
+### Iteration 3 — accepted quality checkpoint (12:11 UTC)
+
+- Astra completed the four scoped corrections. Named/numeric actions now retain their meaning through direct construction, compact serialization and JSON replay; invalid conflicts remain invalid. Discovery milestones only count observations delivered for decisions, while busy-action completions are still counted once.
+- Astra's full suite: 476 tests passed; focused tests, import sorting and whitespace checks passed.
+- Fresh-backend live `pedestrian_preflight_final_fairness/report.json`: passed. Both agents cleared the head-on encounter within two actions, progressing 39.02 m and 35.46 m; measured per-action distance, selected corridor and restored controller settings passed. One initial blocked action remains an honest receipt, not a permanent deadlock.
+- The accepted 16-source frontage sweep remains applicable: this session did not change source geometry, perception or short entrance approaches. Retry the paired model evaluation under a new run name and preserve the incomplete attempt.

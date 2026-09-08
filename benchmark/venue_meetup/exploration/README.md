@@ -73,14 +73,21 @@ Local corridor movement may make one physical sidestep of at most 1.5m around
 a nearby pawn inside the selected straight segment. It cannot choose a branch,
 cross a junction, bypass a wall, or detour a feature approach/recovery move.
 Added path length counts against the 40m budget and can shorten the endpoint;
-`reached_local_target` distinguishes this from original arrival. Normal moves at
-the 40m travel limit command a 39m endpoint and use tighter stopping strides,
+`reached_local_target` distinguishes this from original arrival. Normal moves
+more than 39m long command a 39m endpoint and use tighter stopping strides,
 reserving 1m for observed physical controller drift. Shorter real endpoints are
 preserved. This is a conservative physics margin, not hard distance cancellation;
 the physical smoke still checks raw measured travel against 40m. Unsafe passing
 returns a factual blocked result. Controller stride/tolerance changes are local
-to passing and restored afterwards. Live physical validation remains separate
+to passing and near-cap movement and restored afterwards. Live physical validation remains separate
 from social evaluation; prior prototype records below are preserved.
+
+Action constructors and compact/JSON transports share canonical name/number
+normalization; conflicting actions remain invalid after serialization. Evaluator
+discovery milestones use only observations actually supplied for ready decisions,
+while inspection completion counts include actions finishing during busy ticks.
+The frontage CLI checks all venues in its selected template; larger-map live
+coverage is not implied by the four-venue validation.
 
 Run the evaluator-only head-on check with
 `python -m benchmark.venue_meetup.exploration.pedestrian_smoke` against the

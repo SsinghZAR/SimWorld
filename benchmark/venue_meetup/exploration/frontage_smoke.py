@@ -148,7 +148,7 @@ def main():
         capture_hidden_camera(env.communicator, camera, position=(0, 0, 30000), yaw_deg=0,
                               actor_pitch_deg=-89, direct_camera_pitch_deg=-90, fov_deg=90, frame_gamma=1,
                               output_path=args.output / 'top_down.png', mask_path=args.output / 'top_down_mask.png')
-        passed = len(reports) == 4 and all(r['passed'] for r in reports)
+        passed = len(reports) == len(scenario.venues) and all(r['passed'] for r in reports)
         (args.output / 'report.json').write_text(json.dumps({'diagnostic_only': True,
             'placement': 'one evaluator-selected adjacent street pose per venue; physical paid actions thereafter; evaluator reference LOOK headings',
             'passed': passed, 'venues': reports}, indent=2) + '\n', encoding='utf-8')

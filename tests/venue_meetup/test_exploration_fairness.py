@@ -18,6 +18,12 @@ def test_named_and_archived_actions(choice, name):
     assert ExplorationTurn.from_json({'action': name}).choice == choice
     assert ExplorationTurn.from_json({'choice': choice}).choice == choice
     assert ExplorationTurn.from_json(ExplorationTurn(action=name)).choice == choice
+    for payload in ({'action': name}, {'choice': choice}, {'action': name, 'choice': choice}):
+        turn = ExplorationTurn(**payload)
+        assert turn.choice == choice and turn.action == name
+        for transport in (turn, turn.compact(), json.dumps(turn.compact())):
+            parsed = ExplorationTurn.from_json(transport)
+            assert parsed.choice == choice and parsed.action == name and not parsed.action_error
 
 
 @pytest.mark.parametrize('payload', [{'action': 'UNKNOWN'}, {'action': None}, {'action': 'LOOK', 'choice': 0},
@@ -31,6 +37,10 @@ def test_invalid_action_is_paid_failure(payload):
     assert info['actions'][agent]['result'] == 'ACTION_FAILED'
     assert observations[agent]['own_action_history']['recent'][0]['result']['completed_tick'] == 1
     assert observations[agent]['own_action_history']['recent'][0]['action'] == 'INVALID'
+    direct = ExplorationTurn(**payload)
+    for _ in range(3):
+        assert direct.choice == -1 and direct.action_error
+        direct = ExplorationTurn.from_json(json.dumps(direct.compact()))
 
 
 def test_history_completion_and_reset_private():
@@ -162,3 +172,11 @@ def test_smoke_accepts_selected_connector_but_rejects_branch_or_wall():
     assert not follows_selected_move(start, waypoints, (start, (3800, 4100)), clear)
     assert not follows_selected_move(start, waypoints, (start, (7800, 3800)), clear)
     assert not follows_selected_move(start, waypoints, (start, (3800, 3800)), lambda a, b: False)
+
+
+@pytest.mark.parametrize('distance', [3999.9, 3950, 4000, 3900, 3000])
+def test_near_cap_reserve_interval(distance):
+    result = plan_pedestrian_bypass((0, 0), ((distance, 0),), (), None, lambda a, b: True)
+    assert result.distance_cm == min(distance, 3900)
+    assert result.waypoints[-1] == (min(distance, 3900), 0)
+    assert result.reached_target is (distance <= 3900)

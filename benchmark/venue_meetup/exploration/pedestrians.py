@@ -28,9 +28,9 @@ def plan_pedestrian_bypass(start, waypoints, pedestrians, corridor, clear, cap_c
     obstructed = any(math.dist(p, project(p, a, b)) < radius
                      for p in pedestrians for a, b in zip(points, points[1:]))
     if not obstructed:
-        if distance >= cap_cm - 1e-6:
+        if distance > cap_cm - 100:
             # Reserve one metre for measured physical controller drift only
-            # at the travel cap; preserve shorter junction/feature endpoints.
+            # throughout the near-cap interval; preserve endpoints at 39m or less.
             remaining, bounded = max(0, cap_cm - 100), []
             for a, b in zip(points, points[1:]):
                 length = math.dist(a, b)

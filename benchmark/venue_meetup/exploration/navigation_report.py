@@ -22,6 +22,10 @@ def summarize_navigation(trajectory):
     completions = set()
     for row_index, row in enumerate(trajectory):
         for agent, observation in row.get('observations', {}).items():
+            # The runner logs all camera states but submits only ready-agent
+            # observations to the policy. Busy frames cannot establish discovery.
+            if agent not in row.get('turns', {}) or observation.get('own_activity', {}).get('status', 'ready') != 'ready':
+                continue
             stats = agents[agent]
             tick = observation.get('step', row.get('step', row_index))
             for feature in observation.get('visible_features', []):
