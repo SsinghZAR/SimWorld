@@ -1,5 +1,6 @@
 """Opt-in local discovery adapter over the independently timed scheduler."""
 
+import math
 from copy import deepcopy
 from dataclasses import asdict
 
@@ -10,6 +11,7 @@ from benchmark.venue_meetup.targeted_env import TargetedVenueEnv
 
 from .actions import LOCAL_MOVE, ExplorationTurn
 from .features import ExplorationFeatures
+from .history import EpisodeHistory
 from .memory import DiscoveryMemory
 from .movement import LocalNavigator
 
@@ -32,6 +34,8 @@ class ExplorationEnv(TargetedVenueEnv):
         self.interactions = ExplorationFeatures(self)
         self.local_navigation = LocalNavigator(self)
         self.memory_results = {agent: [] for agent in self.agent_ids}
+        self.histories = {agent: EpisodeHistory() for agent in self.agent_ids}
+        self.unsent_receipts = {agent: [] for agent in self.agent_ids}
 
     def _make_interactions(self):
         return ExplorationFeatures(self)
@@ -51,11 +55,18 @@ class ExplorationEnv(TargetedVenueEnv):
         if not result:
             return None
         # Do not reserialize arbitrary internal records or canonical raw turn IDs.
-        allowed = ("result", "reason", "evidence", "started_tick", "completed_tick", "duration_ticks", "arrived", "interaction_id")
+        allowed = ("result", "reason", "evidence", "started_tick", "completed_tick", "duration_ticks", "arrived", "interaction_id", "moved_distance_m", "reached_local_target")
         public = {key: deepcopy(result[key]) for key in allowed if key in result}
         if result.get("venue_id") in self.interactions.aliases:
             public["venue_id"] = self.interactions.aliases[result["venue_id"]]
         return public
+
+    def _group_chat(self, agent):
+        received = [{**m.compact_for_recipient(), 'status': 'received'} for m in self.bus.inboxes[agent]]
+        sent = [{**m.compact_for_recipient(), 'status': 'sent', 'delivered': bool(m.delivered_to)}
+                for m in self.bus.transcript if m.sender == agent]
+        return [{**m, 'message_id': f"{m['sender']}:{m['step']}"}
+                for m in sorted(received + sent + self.unsent_receipts[agent], key=lambda m: (m['step'], m['sender']))]
 
     def _build_observations(self, inboxes=None):
         frames = self._capture_frames("lit")
@@ -68,12 +79,11 @@ class ExplorationEnv(TargetedVenueEnv):
             frame = self._enhance_frame(frames[agent]).copy()
             visible, sources, approaches = self.interactions.sense(agent, position, yaw, frame, masks[agent], remember=ready)
             moves = self.local_navigation.options(agent, position, yaw, approaches) if ready else []
-            messages = [message.compact_for_recipient() for message in self.bus.inboxes[agent]]
             spec = next(item for item in self.scenario.agents if item.agent_id == agent)
             evidence = {self.interactions.aliases[ident]: list(sentences)
                         for ident, sentences in self.revealed_evidence.get(agent, {}).items()}
             observations[agent] = {
-                "protocol": "exploration_v1", "local_navigation_version": "junction_openings_v2",
+                "protocol": "exploration_v1", "local_navigation_version": "fairness_v3",
                 "perception_assistance": "visibility-gated labels and local corridor/opening geometry",
                 "agent_id": agent, "step": self.step_index, "roster": list(self.agent_ids),
                 "objective": "Find a venue satisfying both visitors' hard requirements and meet there by closing.",
@@ -89,7 +99,8 @@ class ExplorationEnv(TargetedVenueEnv):
                 "local_route_context": deepcopy(self.local_navigation.context[agent]) if ready else {},
                 "memory": self.memory.snapshot(agent),
                 "memory_update_results": deepcopy(self.memory_results[agent]),
-                "group_chat": [{**message, "message_id": f"{message['sender']}:{message['step']}"} for message in messages],
+                "group_chat": self._group_chat(agent),
+                "own_action_history": self.histories[agent].snapshot(),
                 "known_venue_evidence": evidence,
                 "last_action": self._public_result(self.last_actions_internal.get(agent)),
                 "last_inspect_result": self._public_result(self.last_inspections_internal.get(agent)),
@@ -102,7 +113,10 @@ class ExplorationEnv(TargetedVenueEnv):
         turn = ExplorationTurn.from_json(raw)
         self.memory_results[agent] = [self.remember_location(agent, update) for update in turn.memory_updates]
         payload, duration = {}, 1
-        if turn.choice in (LOCAL_MOVE, 5):
+        descriptor = None
+        if turn.action_error:
+            payload['failure'] = {'result': 'ACTION_FAILED', 'reason': turn.action_error}
+        elif turn.choice in (LOCAL_MOVE, 5):
             note = self.memory.notes[agent].get(turn.target_location_id)
             move = self.local_navigation.resolve(agent, turn.target_affordance_id)
             if move is None or (turn.choice == 5 and note is None):
@@ -111,6 +125,7 @@ class ExplorationEnv(TargetedVenueEnv):
             else:
                 payload["local_move"] = move
                 payload["destination_note"] = deepcopy(note)
+                descriptor = move.public(self.local_navigation.offered_at[agent], self.local_navigation.offered_yaw[agent])
         elif turn.choice == 3:
             error = self.interactions.precheck(agent, turn)
             if error:
@@ -123,6 +138,9 @@ class ExplorationEnv(TargetedVenueEnv):
             turn = ExplorationTurn(**{**turn.compact(), **clamped.compact()})
         else:
             payload["failure"] = {"result": "ACTION_FAILED", "reason": "Unsupported action."}
+        kin = self.get_kinematic_state(agent)
+        payload['history_submission'] = self.histories[agent].submission(turn, descriptor)
+        payload['history_pose'] = ((kin['position'].x, kin['position'].y), kin['yaw_deg'])
         self.scheduler.start(agent, turn, duration, payload)
 
     def _complete(self, agent, pending):
@@ -130,8 +148,21 @@ class ExplorationEnv(TargetedVenueEnv):
             result = self.local_navigation.execute(agent, pending.payload["local_move"])
             result.update(turn=pending.turn.compact(), started_tick=pending.started_tick,
                           completed_tick=self.step_index, duration_ticks=self.step_index - pending.started_tick)
-            return result
-        return super()._complete(agent, pending)
+        else:
+            result = super()._complete(agent, pending)
+        kin = self.get_kinematic_state(agent)
+        position = (kin['position'].x, kin['position'].y)
+        before, heading = pending.payload.get('history_pose', (position, kin['yaw_deg']))
+        displacement = math.dist(before, position) / 100
+        if pending.turn.choice in (1, 5, LOCAL_MOVE):
+            result['moved_distance_m'] = round(result.get('moved_cm', displacement * 100) / 100, 2)
+        self.histories[agent].complete(pending.payload.get('history_submission', {}),
+                                       self._public_result(result), heading, kin['yaw_deg'], displacement)
+        if self.no_communication and pending.turn.choice == 4 and pending.turn.message:
+            self.unsent_receipts[agent].append({'sender': agent, 'step': self.step_index,
+                                               'content': pending.turn.message[:512].rstrip(),
+                                               'status': 'not_sent_communication_disabled', 'delivered': False})
+        return result
 
     def step(self, turns):
         observations, rewards, done, info = super().step(turns)

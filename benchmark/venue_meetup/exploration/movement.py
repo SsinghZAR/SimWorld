@@ -17,6 +17,7 @@ from .corridors import (
     project,
     relative_angle,
 )
+from .pedestrians import plan_pedestrian_bypass
 
 
 def handle(prefix, value):
@@ -31,6 +32,7 @@ class LocalMove:
     distance_cm: float
     observation_basis: str = "visible_corridor"
     stop_at: str = "local_endpoint"
+    corridor: object = None  # Internal authorization for a same-segment bypass.
 
     def public(self, position, yaw):
         angle = round(relative_angle(position, yaw, self.waypoints[-1]))
@@ -107,7 +109,7 @@ class LocalNavigator:
                 if len(points) == 1 and not self.clear(position, target):
                     continue
                 candidates.append(LocalMove(ident, points, segment.kind,
-                                            lateral + math.dist(anchor, target), basis, stop_at))
+                                            lateral + math.dist(anchor, target), basis, stop_at, segment))
         for feature_id, target, label in approach_targets:
             distance = math.dist(position, target)
             if arrival_tolerance < distance <= cap and abs(relative_angle(position, yaw, target)) <= VIEW_HALF_ANGLE and self.clear(position, target):
@@ -143,16 +145,41 @@ class LocalNavigator:
         return self.offered[agent].get(ident)
 
     def execute(self, agent, move):
+        start = self.env._actor_xy(self.env.get_agent_state(agent).actor_name)
+        pedestrians = [self.env._actor_xy(self.env.get_agent_state(other).actor_name)
+                       for other in self.env.agent_ids if other != agent]
+        cap = self.env.timing.travel_metres_per_tick * 100
+        plan = plan_pedestrian_bypass(start, move.waypoints, pedestrians, move.corridor, self.clear, cap)
         moved = 0.0
-        reached = True
-        for point in move.waypoints:
-            distance, reached = self.env._walk_segment(agent, point, last_venue=None)
-            moved += distance
-            if not reached:
-                break
+        reached = not plan.blocked
+        settings = {key: getattr(self.env, key) for key in ('walk_waypoint_radius', 'min_step_duration', 'max_step_duration')}
+        try:
+            if plan.bypass or not plan.reached_target:
+                # Existing 250cm arrival tolerance would skip a 150cm sidestep.
+                # Keep physical speed unchanged and shorten only local bursts.
+                self.env.walk_waypoint_radius = 20.0
+                self.env.min_step_duration = min(settings['min_step_duration'], .02)
+                self.env.max_step_duration = min(settings['max_step_duration'], .2)
+            for point in plan.waypoints:
+                current = self.env._actor_xy(self.env.get_agent_state(agent).actor_name)
+                if (plan.bypass or not plan.reached_target) and moved + math.dist(current, point) > cap - 25:
+                    reached = False
+                    break
+                if not self.clear(current, point):
+                    reached = False
+                    break
+                distance, reached = self.env._walk_segment(agent, point, last_venue=None)
+                moved += distance
+                if not reached:
+                    break
+        finally:
+            for key, value in settings.items():
+                setattr(self.env, key, value)
         # Manual/local travel must not leave a usable global-routing origin.
         self.env._agent_walk_nodes[agent] = None
         return {"result": "LOCAL_MOVE_OK" if reached else "LOCAL_MOVE_BLOCKED",
-                "arrived": reached, "affordance_id": move.affordance_id,
-                "planned_distance_cm": move.distance_cm, "moved_cm": moved,
+                "arrived": reached and plan.reached_target, "reached_local_target": reached and plan.reached_target,
+                "affordance_id": move.affordance_id,
+                "planned_distance_cm": plan.distance_cm, "moved_cm": moved,
+                "endpoint_internal": self.env._actor_xy(self.env.get_agent_state(agent).actor_name),
                 "mode": "walk", "reason": None if reached else "Movement stopped before the local target."}

@@ -3,6 +3,38 @@
 This is an **opt-in experiment**, not a replacement for the targeted social
 reference. The default CLI protocol remains `targeted`.
 
+## Factual history and bounded physical passing (fairness_v3)
+
+`local_navigation_version: fairness_v3` adds private completion receipts with
+recent actions, paid completion times, measured movement and headings, plus
+deterministic older action/outcome counts. Past selected move descriptions omit
+their handles and cannot authorize later movement. No GPS, unseen partner state,
+route recommendations, hidden IDs or intermediate scores are added. The free
+notebook remains agent-written. Group chat now includes the agent's own sent
+messages; disabled communication attempts are explicitly marked not delivered.
+
+The preferred `action` field accepts WAIT, STEP_FORWARD, LOOK, INSPECT,
+COMMUNICATE, TRAVEL_TOWARD_NOTE and MOVE_LOCAL. Archived numeric `choice` 0..6
+remains valid; conflicting or unknown actions fail for one paid tick. LOOK
+changes facing and camera view. Omit `choice` when using `action`.
+
+Local corridor movement may make one physical sidestep of at most 1.5m around
+a nearby pawn inside the selected straight segment. It cannot choose a branch,
+cross a junction, bypass a wall, or detour a feature approach/recovery move.
+Added path length counts against the 40m budget and can shorten the endpoint;
+`reached_local_target` distinguishes this from original arrival. Normal moves at
+the 40m travel limit command a 39m endpoint and use tighter stopping strides,
+reserving 1m for observed physical controller drift. Shorter real endpoints are
+preserved. This is a conservative physics margin, not hard distance cancellation;
+the physical smoke still checks raw measured travel against 40m. Unsafe passing
+returns a factual blocked result. Controller stride/tolerance changes are local
+to passing and restored afterwards. Live physical validation remains separate
+from social evaluation; prior prototype records below are preserved.
+
+Run the evaluator-only head-on check with
+`python -m benchmark.venue_meetup.exploration.pedestrian_smoke` against the
+documented empty-map backend. Reports and before/after frames go under `runs/`.
+
 ## Junction and recovery interface (v2)
 
 Observations now include `local_navigation_version: junction_openings_v2` and

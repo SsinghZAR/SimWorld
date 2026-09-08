@@ -38,7 +38,7 @@ def test_crossroads_offer_ahead_and_both_visible_side_openings(yaw):
     obs = env.reset()[env.agent_ids[0]]
     assert {move["direction"] for move in obs["local_moves"]} == {"ahead", "left", "right"}
     assert obs["local_route_context"]["junction_visible"]
-    assert obs["local_navigation_version"] == "junction_openings_v2"
+    assert obs["local_navigation_version"] == "fairness_v3"
     assert not any(move["direction"] == "behind" for move in obs["local_moves"])
     for move in obs["local_moves"]:
         if move["direction"] != "ahead":
@@ -46,7 +46,7 @@ def test_crossroads_offer_ahead_and_both_visible_side_openings(yaw):
             assert move["distance_m"] <= 5
 
 
-@pytest.mark.parametrize("direction,expected", [("left", (0, 500)), ("right", (0, -500)), ("ahead", (4000, 0))])
+@pytest.mark.parametrize("direction,expected", [("left", (0, 500)), ("right", (0, -500)), ("ahead", (3900, 0))])
 def test_agent_selected_branches_produce_different_physical_endpoints(direction, expected):
     env = cross_env()
     agent = env.agent_ids[0]
