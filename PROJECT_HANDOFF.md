@@ -1,5 +1,54 @@
 # SimWorld / Venue Meetup — Project Handoff
 
+## Exploration fairness iterations (2026-09-08)
+
+Read root `changelog.md` for the ordered coding plans, failed checks, accepted
+checkpoints and model comparisons from the time-boxed Astra-low iteration.
+The new opt-in template is `rosebank_grid_3x3_exploration_v1`: four venues on
+inward-facing northern/southern frontages, two in each fixed inspection zone.
+The original 3x3/5x5/7x7/9x9 template data remain unchanged.
+
+Exploration now has private factual action receipts and sent-message history,
+bounded physical pedestrian passing, measured building-footprint clearance,
+separate entrance/nameplate/source discovery, visible landmark labels and a
+neutral source-category legend. Information panels are reading locations;
+the visible entrance marker is the rendezvous reference. Local-target arrival
+does not establish suitability or partner arrival. Source permissions remain
+fixed; changing position does not grant them. Costs and final scoring are unchanged.
+
+Accepted physical diagnostics: `runs/venue_meetup/pedestrian_preflight_final_fairness`
+passed the head-on encounter within two actions, and
+`runs/venue_meetup/frontage_preflight_v2c` passed four physical street approaches
+and all 16 source inspections. The latter uses evaluator-selected LOOK headings
+and is not a social-solving policy. The offline suite currently passes 494 tests.
+
+Completed balanced-map MiniMax-M3 thinking-disabled seeds 7/17 under `3401f3c`
+scored 0.125/0.0, with no successful meetup and zero blocked local moves.
+Both exposed unverified assumptions, source-category confusion and poor route
+coordination; this is not proof of calibrated difficulty. Follow-up source-contract
+comparisons are recorded in `changelog.md`, including any incomplete attempts.
+
+Supported MiniMax-M3 modes are `adaptive` and `disabled`. The live API rejected
+`enabled`; the CLI now rejects it before backend/client construction. Exploration
+evaluation aborts on unusable/error policy records before stepping or scoring,
+retaining `policy_failure.json` with status `incomplete`. Never count these cases
+as failed social episodes. Valid model-selected WAIT/invalid JSON-object actions
+retain their normal time cost.
+
+Example current exploration command (credentials stay in local environment configuration):
+
+```powershell
+.\.venv\Scripts\python.exe -u -m benchmark.venue_meetup.run_venue_eval `
+  --protocol exploration --template-id rosebank_grid_3x3_exploration_v1 `
+  --num-agents 2 --seeds 7 --policy minimax --reasoning adaptive `
+  --max-tokens 8192 --walk --max-steps 100 --speed 1000 `
+  --resolution 640x360 --vision-max-width 640 --run-name exploration_adaptive
+```
+
+This remains assisted-perception prototype geometry, not a pixel-only benchmark
+or authored working interiors. No fairness claim for the larger maps follows
+from the four-venue 3x3 validation. Historical records below are retained.
+
 ## Exploration experiment (2026-09-07)
 
 Junction/recovery follow-up: `local_navigation_version: junction_openings_v2`
