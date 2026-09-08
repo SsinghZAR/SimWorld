@@ -1,9 +1,10 @@
 """Exploration-only extensions without changing the archived turn schema."""
 
 import json
+import math
 from typing import Any
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from benchmark.venue_meetup._core.action_space import VenueAgentTurn
 
@@ -38,6 +39,9 @@ class ExplorationTurn(VenueAgentTurn):
     def __init__(self, **data):
         choice, action, error = normalize_action(data)
         super().__init__(**{**data, 'choice': choice, 'action': action, 'action_error': error})
+        if any(value is not None and not math.isfinite(value)
+               for value in (self.angle, self.duration, self.direction)):
+            raise ValueError('Action numeric fields must be finite.')
 
     def compact(self):
         # Base serialization cannot recurse into from_json. Constructors already
@@ -62,13 +66,25 @@ class ExplorationTurn(VenueAgentTurn):
         payload = dict(payload)
         numeric, named, error = normalize_action(payload)
         payload['choice'] = numeric
-        base = VenueAgentTurn.from_json(payload).compact()
         updates = payload.get("memory_updates")
-        return cls(**base, action=named, action_error=error,
-                   target_affordance_id=str(payload.get("target_affordance_id") or "")[:96] or None,
-                   target_location_id=str(payload.get("target_location_id") or "")[:96] or None,
-                   memory_updates=[item for item in updates[:8] if isinstance(item, dict)]
-                   if isinstance(updates, list) else [])
+        updates = [item for item in updates[:8] if isinstance(item, dict)] if isinstance(updates, list) else []
+        try:
+            # The legacy parser stringifies target fields; structured containers
+            # are malformed scalar inputs, not meaningful target identifiers.
+            scalar_keys = ('angle', 'duration', 'direction', 'clockwise', 'reasoning',
+                           'target_affordance_id', 'target_location_id', 'target_venue_id',
+                           'target_interactable_id', 'target_description')
+            if any(isinstance(payload.get(key), (dict, list)) for key in scalar_keys):
+                raise ValueError('Malformed scalar action field.')
+            base = VenueAgentTurn.from_json(payload).compact()
+            return cls(**base, action=named, action_error=error,
+                       target_affordance_id=str(payload.get("target_affordance_id") or "")[:96] or None,
+                       target_location_id=str(payload.get("target_location_id") or "")[:96] or None,
+                       memory_updates=updates)
+        except (ValidationError, ValueError, TypeError, OverflowError):
+            # Valid JSON with invalid action fields is an agent mistake, not a
+            # provider outage. Never echo the rejected value into public history.
+            return cls(choice=-1, action_error='Invalid action fields.', memory_updates=updates)
 
     @classmethod
     def to_json_schema(cls):
