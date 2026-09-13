@@ -1,5 +1,52 @@
 # SimWorld / Venue Meetup — Project Handoff
 
+For the concise cross-agent summary, read `AGENT_HANDOFF.md` (2026-09-14).
+
+## User-approved follow-up — navigation to grounded destinations
+
+Latest requested MiniMax comparison: `grounded_destinations_v1_minimax_pair_20260908`
+completed with seed 31 scoring 1.0 (valid meetup, 20 ticks) and seed 7 scoring
+0.25 (physical meetup, 30 ticks, failed capacity requirement). Both previous
+matched seeds scored 0.0 without meeting. All five destination actions completed;
+no policy/null-response or artifact errors. Frozen uncommitted source is retained
+inside the run directory. Unreal is stopped. See `changelog.md`; two seeds do not
+establish calibrated benchmark difficulty.
+
+Exploration now supports named `NAVIGATE` (numeric 7) to a destination identified
+through a visible nameplate or received through a delivered paid message naming
+a destination the sender already knows. Public references live in private
+`memory.known_destinations`; no global venue directory or source evidence is
+revealed. Free hypothetical notes remain separate. Mention matching uses actual
+truncated delivered text and frozen sender knowledge, so unsupported guesses and
+disabled messages cannot unlock routes or inspection permission.
+
+The controller walks authored graph/frontage routes from actual current poses,
+with nearby measured-clear connectors and the existing distance-based shared
+clock: ceil(route metres / 40) ticks by default, minimum one. It reuses timed
+route execution and final facing/meeting-region handling; travel is busy and
+noninterruptible. Existing local actions 0..6, discovery, source permissions,
+layout, requirements and scoring remain unchanged. This is a newly authorized
+follow-up after the closed time-box below, not a retroactive change to its runs.
+
+Read `benchmark/venue_meetup/exploration/README.md` for the full contract. Offline
+suite: 538 passed. The parent-run all-venue physical check passed at
+`runs/venue_meetup/known_destinations_v1_physical_20260908/report.json`: all eight
+owner-return/recipient journeys moved physically, reached their meeting region,
+matched the advertised tick duration and transferred no source evidence.
+The physical check itself used no model calls. The subsequent MiniMax comparison
+is summarized above and in `AGENT_HANDOFF.md`; detailed validation is recorded
+in `changelog.md`. Earlier uncommitted/no-push statements describe historical
+checkpoints, not the current branch's publication status.
+The opt-in no-model smoke checks each discovered owner's return after a real
+local move and a recipient's cold gateway journey after paid reference sharing:
+
+```powershell
+.\.venv\Scripts\python.exe -m benchmark.venue_meetup.exploration.destination_smoke `
+  --all-venues --output runs/venue_meetup/known_destination_preflight
+```
+
+Do not describe physical smoke results as social solving or calibrated difficulty.
+
 ## Exploration fairness iterations (2026-09-08)
 
 Read root `changelog.md` for the ordered coding plans, failed checks, accepted

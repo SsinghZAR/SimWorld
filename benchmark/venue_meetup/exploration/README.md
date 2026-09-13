@@ -3,6 +3,65 @@
 This is an **opt-in experiment**, not a replacement for the targeted social
 reference. The default CLI protocol remains `targeted`.
 
+## Grounded destination navigation (current)
+
+`destination_navigation_version: grounded_destinations_v1` adds one-command
+physical navigation after discovery. A currently visible nameplate registers
+that venue in the observing agent's private `memory.known_destinations`. Generic
+buildings, entrance/meeting markers, source panels and guessed names do not.
+Entries contain an opaque `location_id`, learned name, observed/reported
+provenance and its feature/message source. No global directory, coordinates,
+waypoints, off-screen bearings or source evidence is added.
+
+Use `{"action":"NAVIGATE","target_location_id":"<known location_id>"}`
+(numeric choice 7). The controller plans from the actual pawn position, follows
+clear authored street/frontage waypoints, and walks into the existing meeting
+region. Travel occupies `max(1, ceil(route metres / travel_metres_per_tick))`
+shared ticks (40m/tick by default), including a paid tick when already there.
+It is busy/noninterruptible; messages can arrive during travel. Known destinations
+show an estimated duration from the current position; unavailable routes show
+null. The advertised cost follows planned physical distance, not the number of
+junctions. Existing physical collision failures can end travel early with a
+generic result, and deadline settlement rules remain unchanged.
+
+Only an actual delivered paid COMMUNICATE message can share a grounded route
+reference. Mention the exact full learned name (case-insensitive) or opaque ID
+already known to the sender. Matching uses the delivered 512-character text,
+full token boundaries and the sender's knowledge frozen at submission; duplicate
+ambiguous names do not choose a destination. A recipient can forward the reference
+in a later message. Sharing a reference transfers neither truth of suitability
+claims, source facts, notebook entries nor inspection rights. Disabled/dropped
+messages, structured evaluator claims alone and same-tick newly seen names do not
+transfer destinations.
+
+The free `location_notes` notebook stays separate: arbitrary reported/hypothetical
+notes remain valid notes but cannot unlock NAVIGATE. Existing choices 0..6 are
+unchanged; `MOVE_LOCAL` remains agent-selected local movement and
+`TRAVEL_TOWARD_NOTE` remains a note plus a current local affordance.
+
+Controller connectors are limited to clear nearby (at most 20m) authored segments
+or frontage paths, including a short direct connection to a nearby known meeting
+target. Solid footprints are not shrunk. Graph routing never uses stale spawn-node
+state or a straight route through walls. The route executor rechecks actual
+position-to-waypoint clearance and restores its temporary stopping settings.
+
+Physical diagnostic, no model/API calls:
+
+```powershell
+.\.venv\Scripts\python.exe -m benchmark.venue_meetup.exploration.destination_smoke `
+  --all-venues --output runs/venue_meetup/known_destination_preflight
+```
+
+Each case uses one evaluator-only nameplate pose, an actual local move outside
+the meeting region, a timed physical return, then paid name sharing and a cold
+gateway-to-destination recipient journey. It checks measured movement, duration,
+arrival and no source-evidence transfer. This is a mechanical diagnostic, not a
+social-policy success. Current offline validation: 538 tests pass. The parent-run
+all-four-venue check at `runs/venue_meetup/known_destinations_v1_physical_20260908`
+passed all eight nonzero owner-return/recipient journeys with exact advertised
+tick durations and no source-evidence transfer. No model/API run was performed
+for this update; detailed physical results are recorded in `changelog.md`.
+
 MiniMax-M3 accepts `--reasoning adaptive` or `--reasoning disabled`; `enabled`
 is rejected before backend/client construction. Exploration provider errors or
 absent/unusable structured responses abort the case before an action tick.
@@ -188,9 +247,9 @@ preflight checks, and first failed exploration episode.
 - Local movement follows one currently offered geometric segment or approaches
   one visible feature, for at most 40 m and one 30-second tick. It does not choose
   a subsequent turn or find a global detour. Fine stepping/turning remains available.
-- Named destination travel uses a private notebook note plus a local movement
-  choice. It works for partner reports as well as first-hand places; it is not a
-  hidden-map lookup by venue name or ID.
+- NAVIGATE automatically follows a physical route only to a privately grounded
+  known destination. TRAVEL_TOWARD_NOTE retains the original notebook-plus-local
+  movement semantics; arbitrary notes never become hidden-map lookups.
 - Existing source durations, independent scheduling, paid 512-character messages,
   private requirements, inspection zones, and final-only scoring are preserved.
 
@@ -243,6 +302,7 @@ unless the agent explicitly sends a normal message.
 | 4 | COMMUNICATE | 1 tick |
 | 5 | Travel toward a notebook destination using a supplied local affordance | 1 tick |
 | 6 | LOCAL_MOVE using a supplied local affordance | 1 tick |
+| 7 | NAVIGATE to a grounded `memory.known_destinations` location_id | ceil(route metres / configured metres per tick), minimum 1 |
 | `memory_updates` | Private notebook updates alongside the action | 0 extra ticks |
 
 Stopping early at a junction still consumes the movement tick. Invalid attempts

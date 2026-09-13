@@ -1,5 +1,14 @@
 # Better embodied Venue Meetup: exploration experiment
 
+Current user-approved amendment: identified or grounded communicated destinations
+can now be reached with one physical `NAVIGATE` command. Destination knowledge
+remains private and discovery remains local. The controller supplies the route
+only after a destination is identified by a visible nameplate or passed by an
+actual paid delivered message from an agent that already knows it. Travel keeps
+the existing distance-based simulated cost. This supersedes the original
+local-only revisiting restriction below; it does not reveal the venue directory,
+unseen information panels, source facts, inspection rights or suitability.
+
 Status (2026-09-07): an opt-in local-discovery/private-memory prototype is now
 implemented. The original document-only commit was `1e7daa6`. See
 [the prototype guide](benchmark/venue_meetup/exploration/README.md) for the actual
@@ -12,7 +21,8 @@ Nearby street-mouth geometry now supports short side-branch entries; visible
 pavement within 20 m supports direct off-corridor recovery. Tests cover multiple
 choices at one pose, selected turns, occluded/rear openings, bends, and the exact
 previously problematic poses. The guide documents this explicitly assisted local
-perception interface; it does not restore a global venue map or route planner.
+perception interface; it does not restore a global venue map. The amendment adds
+controller routing only for privately grounded destinations.
 
 Baseline: `16c46a3` (`Add targeted timed Venue Meetup protocol`), preserved on
 `exp/venue-meetup-poc-contract`. Experiment branch:
@@ -120,8 +130,9 @@ visibility from last-seen information.
 - Use public handles that do not encode hidden block coordinates or suitability.
   A visible street address may be read normally; an internal ID such as a graph
   node name must not disclose it before observation.
-- Distinguish first-hand memory from partner reports. A report can be remembered
-  but must not become verified sensor evidence or an automatically correct map pin.
+- Distinguish first-hand memory from partner reports. A reported grounded route
+  reference is actionable, but its suitability claims are not verified sensor
+  evidence. Arbitrary notes and ungrounded reports do not create route bindings.
 - Reject guessed hidden IDs without revealing whether the corresponding hidden
   object exists. Apply equivalent checks to description-based target resolution.
 
@@ -133,14 +144,16 @@ unlabelled venues or read signs without assistance.
 
 ### Agent experience
 
-Replace unrestricted destination navigation in exploration mode with local
-choices: follow a visible street segment, enter a visible alley, cross at a
-visible crossing, approach a visible doorway, or turn to look.
+Before a destination is known, use local choices: follow a visible street segment,
+enter a visible alley, cross at a visible crossing, approach a visible doorway,
+or turn to look. After identification or grounded paid sharing, NAVIGATE may
+automatically walk the authored route to its existing meeting region.
 
 At a junction, the observation might show a street ahead, an alley on the left,
 and a clock tower to the right. It must not state that the alley is the shortest
 route to an undiscovered venue. The agent selects the next movement, then gets
-a new view. Hidden turns and detours are not selected on its behalf.
+a new view. Unknown destinations receive no automatic route; known-destination
+travel delegates route following to the controller without exposing its map.
 
 ### Implementation
 
@@ -166,9 +179,10 @@ a new view. Hidden turns and detours are not selected on its behalf.
   deadline after testing; many short segments otherwise inflate travel costs.
 - Return operational results such as stopped-at-junction, reached-local-target,
   or blocked. Never return an undiscovered alternative route or strategy hint.
-- In the initial prototype, revisiting a known venue still requires local route
-  choices. Later route-following assistance may use a route explicitly supplied
-  by the agent, but must not fill gaps with hidden graph knowledge.
+- NAVIGATE uses private `known_destinations` IDs, actual-pose graph connectors,
+  and timed physical route chunks. It costs ceil(full route metres / configured
+  metres per tick), minimum one tick; known entries expose only that estimate,
+  not route geometry. Local MOVE_LOCAL and TRAVEL_TOWARD_NOTE remain unchanged.
 
 Short automatic steps preserve stable motor control without asking the model to
 micromanage Unreal steering. Even this mode has a graph representation internally;
@@ -210,18 +224,21 @@ Implementation:
 
 ## 6. Spatial communication without an automatic knowledge channel
 
-Keep the existing free-text communication action. Do not add a second, free map
-sharing channel or silently interpret a correct venue name as a navigation command.
+Keep the existing paid free-text communication action. A delivered exact full
+name or opaque ID already in the sender's registry transfers its grounded route
+reference, not a navigation command or validated suitability claim. There is no
+second free channel. Match only delivered/truncated text with frozen sender
+knowledge; reject ambiguous names and never consult the global name catalogue.
 
 Example message:
 
 > I found a suitable lobby. From the clock tower, take the alley beside the green
 > bookshop. Its entrance is in the courtyard.
 
-The recipient must recognise the landmarks, choose local movements, and find the
-entrance. It can ask which side of the bookshop, but the clarification consumes
-time. A message saying an alley exists does not create a visible movement handle
-or reveal its ground-truth coordinates.
+An ungrounded description remains a note requiring local exploration. If the
+message instead names a destination already grounded for its sender, the recipient
+receives a reported reference and may NAVIGATE there or forward it in a later paid
+message. Neither case creates unseen source handles or reveals GPS coordinates.
 
 - Retain separate per-agent discoveries, inboxes, and first-hand evidence.
 - Preserve the provenance of communicated claims; do not automatically validate
@@ -309,9 +326,10 @@ hidden-state updates. Guessed IDs and description aliases do not bypass discover
 
 ### Phase B: local movement and timing
 
-Implement local affordance selection and a bounded executor using existing walking
-primitives. Disable destination-level navigation and global fallback routes in
-exploration mode. Preserve independent action scheduling and no runtime scores.
+Implement local affordance selection and bounded walking for discovery, plus
+known-reference-only destination routes from actual poses. Preserve independent
+action scheduling, distance-based travel cost and no runtime scores. Guessed
+names/IDs and free notebook edits cannot authorize global routes.
 
 Gate: an agent cannot cross a junction or traverse an unseen branch without a new
 choice. Blocking the chosen passage produces a local failure, not an automatic

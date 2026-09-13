@@ -9,7 +9,8 @@ from pydantic import Field, ValidationError
 from benchmark.venue_meetup._core.action_space import VenueAgentTurn
 
 LOCAL_MOVE = 6
-ACTION_NAMES = ('WAIT', 'STEP_FORWARD', 'LOOK', 'INSPECT', 'COMMUNICATE', 'TRAVEL_TOWARD_NOTE', 'MOVE_LOCAL')
+NAVIGATE = 7
+ACTION_NAMES = ('WAIT', 'STEP_FORWARD', 'LOOK', 'INSPECT', 'COMMUNICATE', 'TRAVEL_TOWARD_NOTE', 'MOVE_LOCAL', 'NAVIGATE')
 
 
 def normalize_action(payload):
@@ -17,7 +18,7 @@ def normalize_action(payload):
     error = payload.get('action_error')
     numeric = payload.get('choice', 0)
     named = payload.get('action')
-    if 'choice' in payload and (isinstance(numeric, bool) or not isinstance(numeric, int) or numeric not in range(7)):
+    if 'choice' in payload and (isinstance(numeric, bool) or not isinstance(numeric, int) or numeric not in range(len(ACTION_NAMES))):
         error = error or 'Invalid numeric choice.'
     if 'action' in payload:
         if named not in ACTION_NAMES:
@@ -33,7 +34,7 @@ class ExplorationTurn(VenueAgentTurn):
     action: str | None = None
     action_error: str | None = Field(default=None, exclude=True)
     target_affordance_id: str | None = None
-    target_location_id: str | None = None
+    target_location_id: str | None = Field(default=None, description='NAVIGATE: location_id from memory.known_destinations. TRAVEL_TOWARD_NOTE: your notebook location_id.')
     memory_updates: list[dict[str, Any]] = Field(default_factory=list)
 
     def __init__(self, **data):
@@ -92,5 +93,5 @@ class ExplorationTurn(VenueAgentTurn):
         schema['properties'].pop('action_error', None)
         schema['properties']['action'] = {'type': 'string', 'enum': list(ACTION_NAMES)}
         schema['properties']['choice'].pop('default', None)
-        schema['properties']['choice']['description'] = 'Optional archived numeric equivalent (0..6); omit when using action.'
+        schema['properties']['choice']['description'] = 'Optional numeric equivalent (0..7); omit when using action. NAVIGATE=7 uses a known destination target_location_id.'
         return {"name": "ExplorationTurn", "strict": False, "schema": schema}

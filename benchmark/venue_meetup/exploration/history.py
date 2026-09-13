@@ -16,7 +16,7 @@ class EpisodeHistory:
 
     @staticmethod
     def submission(turn, descriptor=None):
-        receipt = {'action': ACTION_NAMES[turn.choice] if turn.choice in range(7) else 'INVALID'}
+        receipt = {'action': ACTION_NAMES[turn.choice] if turn.choice in range(len(ACTION_NAMES)) else 'INVALID'}
         for key in ('direction', 'angle', 'clockwise', 'duration', 'target_location_id'):
             value = getattr(turn, key, None)
             if value is not None:
