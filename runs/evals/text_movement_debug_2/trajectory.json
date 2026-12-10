@@ -1,0 +1,149 @@
+[
+  {
+    "step": 0,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -45.0
+    },
+    "action": {
+      "choice": 2,
+      "duration": null,
+      "direction": null,
+      "angle": 45.0,
+      "clockwise": false,
+      "reasoning": "fallback: target is not ahead and model returned no valid action"
+    },
+    "action_source": "fallback",
+    "action_result": "TURN_AROUND angle=45.0 direction=left",
+    "movement": {
+      "moved_cm": 0.0,
+      "yaw_delta_deg": -45.0,
+      "distance_delta_cm": 0.0
+    },
+    "state_after": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": -0.7071
+      },
+      "yaw_deg": -45.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": 0.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 16.372,
+    "decision_elapsed_sec": 39.571,
+    "json_error": "empty response"
+  },
+  {
+    "step": 1,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": -0.7071
+      },
+      "yaw_deg": -45.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": 0.0
+    },
+    "action": {
+      "choice": 1,
+      "duration": 0.2,
+      "direction": 0,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": "fallback: target is ahead and model returned no valid action"
+    },
+    "action_source": "fallback",
+    "action_result": "STEP_FORWARD duration=0.20 direction=0",
+    "movement": {
+      "moved_cm": 40.57520131804647,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 40.57520131804631
+    },
+    "state_after": {
+      "position": {
+        "x": 28.691,
+        "y": -28.691
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": -0.7071
+      },
+      "yaw_deg": -45.0,
+      "distance_to_target": 2363.587854716215,
+      "relative_angle_deg": 0.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 16.402,
+    "decision_elapsed_sec": 38.628,
+    "json_error": "empty response"
+  },
+  {
+    "step": 2,
+    "state_before": {
+      "position": {
+        "x": 28.691,
+        "y": -28.691
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": -0.7071
+      },
+      "yaw_deg": -45.0,
+      "distance_to_target": 2363.587854716215,
+      "relative_angle_deg": 0.0
+    },
+    "action": {
+      "choice": 1,
+      "duration": 0.2,
+      "direction": 0,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": "fallback: target is ahead and model returned no valid action"
+    },
+    "action_source": "fallback",
+    "action_result": "STEP_FORWARD duration=0.20 direction=0",
+    "movement": {
+      "moved_cm": 38.824404927828574,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 38.82440492782871
+    },
+    "state_after": {
+      "position": {
+        "x": 56.144,
+        "y": -56.144
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": -0.7071
+      },
+      "yaw_deg": -45.0,
+      "distance_to_target": 2324.7634497883864,
+      "relative_angle_deg": 0.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 16.48,
+    "decision_elapsed_sec": 38.777,
+    "json_error": "empty response"
+  }
+]

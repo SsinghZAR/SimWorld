@@ -1,0 +1,51 @@
+[
+  {
+    "step": 0,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -45.0
+    },
+    "action": {
+      "choice": 0,
+      "duration": null,
+      "direction": null,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": null
+    },
+    "action_source": "model",
+    "action_result": "DO_NOTHING",
+    "movement": {
+      "moved_cm": 0.0,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 0.0
+    },
+    "state_after": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -45.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 24.216,
+    "decision_elapsed_sec": 24.216,
+    "json_error": "empty response"
+  }
+]

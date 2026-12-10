@@ -1,0 +1,100 @@
+[
+  {
+    "step": 0,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -45.0
+    },
+    "action": {
+      "choice": 2,
+      "duration": null,
+      "direction": null,
+      "angle": 45.0,
+      "clockwise": true,
+      "reasoning": "fallback: target is not ahead and model returned no valid action"
+    },
+    "action_source": "fallback",
+    "action_result": "TURN_AROUND angle=45.0 direction=right",
+    "movement": {
+      "moved_cm": 0.0,
+      "yaw_delta_deg": 45.0,
+      "distance_delta_cm": 0.0
+    },
+    "state_after": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": 0.7071
+      },
+      "yaw_deg": 45.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -90.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 16.262,
+    "decision_elapsed_sec": 39.598,
+    "json_error": "empty response"
+  },
+  {
+    "step": 1,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 0.7071,
+        "y": 0.7071
+      },
+      "yaw_deg": 45.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -90.0
+    },
+    "action": {
+      "choice": 2,
+      "duration": null,
+      "direction": null,
+      "angle": 45.0,
+      "clockwise": true,
+      "reasoning": "fallback: target is not ahead and model returned no valid action"
+    },
+    "action_source": "fallback",
+    "action_result": "TURN_AROUND angle=45.0 direction=right",
+    "movement": {
+      "moved_cm": 0.0,
+      "yaw_delta_deg": 45.0,
+      "distance_delta_cm": 0.0
+    },
+    "state_after": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "yaw_deg": 90.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -135.0
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 16.277,
+    "decision_elapsed_sec": 38.595,
+    "json_error": "empty response"
+  }
+]

@@ -1,0 +1,149 @@
+[
+  {
+    "step": 0,
+    "state_before": {
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2404.1630560342614,
+      "relative_angle_deg": -45.0
+    },
+    "action": {
+      "choice": 1,
+      "duration": 0.6,
+      "direction": 0,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": "The target is at a relative angle of -45.0 degrees, meaning it is to the right. However, the current heading is aligned with the positive x-axis (0.0 degrees), and the target is at a significant angle. Since the target is not directly ahead, turning is necessary. But the action must be small and incremental. STEP_FORWARD is chosen as the primary action because the target is within the general forward direction when considering the full path, and the route appears clear. A small forward step will maintain progress toward the target while allowing for future corrections in direction."
+    },
+    "action_source": "model",
+    "action_result": "STEP_FORWARD duration=0.60 direction=0",
+    "movement": {
+      "moved_cm": 110.745349685664,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 82.53588258952414
+    },
+    "state_after": {
+      "position": {
+        "x": 110.466,
+        "y": -7.861
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2321.6271734447373,
+      "relative_angle_deg": -46.79083014333469
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 4.129,
+    "decision_elapsed_sec": 7.129,
+    "json_error": null
+  },
+  {
+    "step": 1,
+    "state_before": {
+      "position": {
+        "x": 110.466,
+        "y": -7.861
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2321.6271734447373,
+      "relative_angle_deg": -46.79083014333469
+    },
+    "action": {
+      "choice": 1,
+      "duration": 0.6,
+      "direction": 0,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": "The target is at a relative angle of -46.8 degrees, which means it is to the right of the current heading. However, the target is far ahead in the x-direction (2321.6 cm away), and the route appears clear. Therefore, stepping forward is appropriate to move closer to the target."
+    },
+    "action_source": "model",
+    "action_result": "STEP_FORWARD duration=0.60 direction=0",
+    "movement": {
+      "moved_cm": 119.75500000000001,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 80.29170008025221
+    },
+    "state_after": {
+      "position": {
+        "x": 230.221,
+        "y": -7.861
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2241.335473364485,
+      "relative_angle_deg": -49.02266889084888
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 2.494,
+    "decision_elapsed_sec": 5.494,
+    "json_error": null
+  },
+  {
+    "step": 2,
+    "state_before": {
+      "position": {
+        "x": 230.221,
+        "y": -7.861
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2241.335473364485,
+      "relative_angle_deg": -49.02266889084888
+    },
+    "action": {
+      "choice": 1,
+      "duration": 0.6,
+      "direction": 0,
+      "angle": null,
+      "clockwise": null,
+      "reasoning": "The target is at a relative angle of -49.0 degrees, which means it is to the right. However, the current heading is 0.0 degrees (facing positive x-direction), and the target is ahead in the x-direction (target x is 1700.0, current x is 230.221). The distance to target is 2241.3 cm, which is well above the success distance of 200.0 cm. Therefore, the target is ahead and the route looks clear. STEP_FORWARD is appropriate to move toward the target."
+    },
+    "action_source": "model",
+    "action_result": "STEP_FORWARD duration=0.60 direction=0",
+    "movement": {
+      "moved_cm": 119.923,
+      "yaw_delta_deg": 0.0,
+      "distance_delta_cm": 76.74645554678409
+    },
+    "state_after": {
+      "position": {
+        "x": 350.144,
+        "y": -7.861
+      },
+      "direction": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "yaw_deg": 0.0,
+      "distance_to_target": 2164.589017817701,
+      "relative_angle_deg": -51.419875963183394
+    },
+    "collisions": null,
+    "success": false,
+    "model_elapsed_sec": 3.716,
+    "decision_elapsed_sec": 6.716,
+    "json_error": null
+  }
+]

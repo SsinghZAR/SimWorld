@@ -1,0 +1,117 @@
+{
+  "created_at": "2026-06-07T13:45:42",
+  "success": false,
+  "steps_requested": 1,
+  "steps_run": 1,
+  "final_distance_to_target": 2404.1630560342614,
+  "target": {
+    "x": 1700.0,
+    "y": -1700.0
+  },
+  "agent_mode": "vision",
+  "model": "qwen3-vl:4b",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "resolution": {
+    "width": 640,
+    "height": 360
+  },
+  "artifacts": {
+    "video": "runs\\evals\\vision_model_driven_4b_native_lowmem\\video.mp4",
+    "trajectory": "runs\\evals\\vision_model_driven_4b_native_lowmem\\trajectory.json",
+    "model_responses": "runs\\evals\\vision_model_driven_4b_native_lowmem\\model_responses.jsonl",
+    "metadata": "runs\\evals\\vision_model_driven_4b_native_lowmem\\metadata.json"
+  },
+  "gpu_samples": [
+    {
+      "phase": "before_connect",
+      "gpus": [
+        {
+          "timestamp": "2026/06/07 13:45:16.788",
+          "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "memory_total_mb": 16376,
+          "memory_used_mb": 12534,
+          "utilization_gpu_percent": 53
+        }
+      ]
+    },
+    {
+      "phase": "after_ue_connect",
+      "gpus": [
+        {
+          "timestamp": "2026/06/07 13:45:17.838",
+          "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "memory_total_mb": 16376,
+          "memory_used_mb": 12535,
+          "utilization_gpu_percent": 54
+        }
+      ]
+    },
+    {
+      "phase": "after_model_init",
+      "gpus": [
+        {
+          "timestamp": "2026/06/07 13:45:18.272",
+          "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "memory_total_mb": 16376,
+          "memory_used_mb": 12507,
+          "utilization_gpu_percent": 54
+        }
+      ]
+    },
+    {
+      "phase": "after_step_0",
+      "gpus": [
+        {
+          "timestamp": "2026/06/07 13:45:42.769",
+          "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "memory_total_mb": 16376,
+          "memory_used_mb": 12555,
+          "utilization_gpu_percent": 97
+        }
+      ]
+    }
+  ],
+  "args": {
+    "agent_mode": "vision",
+    "base_url": "http://127.0.0.1:11434/v1",
+    "model": "qwen3-vl:4b",
+    "config": null,
+    "ip": "127.0.0.1",
+    "port": 9000,
+    "steps": 1,
+    "resolution": [
+      640,
+      360
+    ],
+    "fps": 5.0,
+    "output_dir": "runs\\evals",
+    "run_name": "vision_model_driven_4b_native_lowmem",
+    "spawn_position": [
+      0.0,
+      0.0,
+      600.0
+    ],
+    "direction": [
+      1.0,
+      0.0
+    ],
+    "target_x": 1700,
+    "target_y": -1700,
+    "success_distance": 200,
+    "agent_blueprint": null,
+    "speed": 200,
+    "viewmode": "lit",
+    "camera_mode": "direct",
+    "vision_max_width": 256,
+    "max_tokens": 512,
+    "model_timeout": 60.0,
+    "ollama_native": true,
+    "default_step_duration": 0.2,
+    "max_step_duration": 0.6,
+    "default_turn_angle": 45,
+    "max_turn_angle": 180,
+    "tick_count": 1,
+    "no_fallback_on_invalid": true,
+    "no_clear_env": false
+  }
+}
